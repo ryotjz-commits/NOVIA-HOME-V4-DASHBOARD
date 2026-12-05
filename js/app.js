@@ -1,199 +1,172 @@
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
   const API_URL = "https://novia-home-api.ryo-tjz.workers.dev";
+  const SESSION_KEY = "novia-home-session-token";
+  let authReady = false;
+  let authOverlay = null;
 
-  // ==========================================
-  // NOVIA HOME V5 - SESSION AUTHENTICATION
-  // ==========================================
-
-  const TOKEN_KEY = "novia-home-session-token";
-  let sessionToken = null;
-
-  function getSessionToken() {
-    try {
-      return localStorage.getItem(TOKEN_KEY);
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function saveSessionToken(token) {
-    localStorage.setItem(TOKEN_KEY, token);
-    sessionToken = token;
+  function readSessionToken() {
+    try { return localStorage.getItem(SESSION_KEY); }
+    catch (_) { return null; }
   }
 
   function clearSessionToken() {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch (error) {
-      console.warn("NOVIA HOME: session tidak dapat dihapus:", error);
-    }
-    sessionToken = null;
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
   }
 
-  async function authRequest(path, body = null) {
-    const response = await fetch(`${API_URL}${path}`, {
-      method: body ? "POST" : "GET",
-      cache: "no-store",
-      headers: {
-        "Accept": "application/json",
-        ...(body ? { "Content-Type": "application/json" } : {}),
-        ...(sessionToken ? { "Authorization": `Bearer ${sessionToken}` } : {})
-      },
-      ...(body ? { body: JSON.stringify(body) } : {})
-    });
+  function buildAuthUI() {
+    if (document.getElementById("noviaAuthOverlay")) return;
 
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok || data.success !== true) {
-      throw new Error(data.error || `Permintaan gagal (HTTP ${response.status})`);
-    }
-
-    return data;
-  }
-
-  function createLoginScreen() {
     const style = document.createElement("style");
     style.textContent = `
-      .novia-auth-overlay {
-        position: fixed; inset: 0; z-index: 99999;
-        display: grid; place-items: center; padding: 20px;
-        background: #0b141e;
-      }
-      .novia-auth-card {
-        width: 100%; max-width: 390px; padding: 30px 24px;
-        border: 1px solid #26384c; border-radius: 20px;
-        background: #142335; color: #edf4fb;
-        box-shadow: 0 20px 60px #0008;
-      }
-      .novia-auth-card h2 {
-        margin: 0 0 8px; font-size: 25px; text-align: center;
-      }
-      .novia-auth-card p {
-        margin: 0 0 25px; color: #91a2b5;
-        text-align: center; font-size: 13px;
-      }
-      .novia-auth-card label {
-        display: block; margin: 15px 0 7px;
-        font-size: 13px; color: #cbd8e5;
-      }
-      .novia-auth-card input {
-        width: 100%; min-height: 46px; padding: 12px;
-        border: 1px solid #354b62; border-radius: 10px;
-        background: #0b141e; color: #fff; font-size: 15px;
-        outline: none;
-      }
-      .novia-auth-card input:focus { border-color: #08a9c9; }
-      .novia-auth-submit {
-        width: 100%; min-height: 48px; margin-top: 22px;
-        border: 0; border-radius: 10px; background: #08a9c9;
-        color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
-      }
-      .novia-auth-submit:disabled { opacity: .6; cursor: wait; }
-      .novia-auth-error {
-        min-height: 18px; margin-top: 13px;
-        color: #ff8585; font-size: 12px; text-align: center;
-      }
+      #noviaAuthOverlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,12,19,.88);backdrop-filter:blur(14px)}
+      #noviaAuthOverlay[hidden]{display:none}
+      .novia-auth-card{width:min(100%,420px);padding:28px;border:1px solid rgba(120,160,185,.25);border-radius:22px;background:#122131;color:#edf5fb;box-shadow:0 24px 80px rgba(0,0,0,.38)}
+      .novia-auth-card h2{margin:0 0 8px;font-size:24px}.novia-auth-card p{color:#a9bac9;line-height:1.5;margin:0 0 20px}
+      .novia-auth-card label{display:block;margin:14px 0 6px;font-size:13px;color:#c8d7e3}
+      .novia-auth-card input{display:block;width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #344b60;border-radius:11px;background:#0b1723;color:#fff;font:inherit;outline:none}
+      .novia-auth-card input:focus{border-color:#12b8d4;box-shadow:0 0 0 3px rgba(18,184,212,.15)}
+      .novia-auth-submit{width:100%;margin-top:20px;padding:13px;border:0;border-radius:11px;background:#08a9c9;color:#04151c;font-weight:800;font:inherit;cursor:pointer}
+      .novia-auth-submit:disabled{opacity:.6;cursor:wait}.novia-auth-switch{display:block;margin:16px auto 0;border:0;background:none;color:#64d7eb;text-decoration:underline;cursor:pointer;font:inherit}
+      #noviaAuthMessage{min-height:20px;margin:12px 0 0;color:#ffb5a8;font-size:13px}
+      .novia-logout{margin-left:8px;border:1px solid currentColor;border-radius:9px;padding:8px 11px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
     `;
     document.head.appendChild(style);
 
-    const overlay = document.createElement("div");
-    overlay.className = "novia-auth-overlay";
+    const overlay = document.createElement("section");
+    overlay.id = "noviaAuthOverlay";
+    overlay.hidden = true;
     overlay.innerHTML = `
-      <form class="novia-auth-card" id="noviaLoginForm">
-        <h2>NOVIA HOME</h2>
-        <p>Silakan login untuk mengakses dashboard</p>
-        <label for="noviaUsername">Username</label>
-        <input id="noviaUsername" name="username" type="text"
-          autocomplete="username" required maxlength="64">
-        <label for="noviaPassword">Password</label>
-        <input id="noviaPassword" name="password" type="password"
-          autocomplete="current-password" required maxlength="128">
-        <button class="novia-auth-submit" type="submit">LOGIN</button>
-        <div class="novia-auth-error" id="noviaAuthError" role="alert"></div>
-      </form>
-    `;
+      <div class="novia-auth-card" role="dialog" aria-modal="true" aria-labelledby="noviaAuthTitle">
+        <div style="font-size:12px;letter-spacing:2px;color:#55cde0;font-weight:800;margin-bottom:12px">NOVIA HOME · SECURE ACCESS</div>
+        <h2 id="noviaAuthTitle">Masuk ke NOVIA HOME</h2>
+        <p id="noviaAuthDescription">Gunakan username dan password untuk membuka dashboard rumah.</p>
+        <form id="noviaAuthForm" autocomplete="on">
+          <label for="noviaAuthUsername">Username</label>
+          <input id="noviaAuthUsername" name="username" autocomplete="username" required minlength="3" maxlength="32">
+          <label for="noviaAuthPassword">Password</label>
+          <input id="noviaAuthPassword" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128">
+          <div id="noviaSetupSecretWrap" hidden>
+            <label for="noviaSetupSecret">Setup Secret (hanya untuk pembuatan akun pertama)</label>
+            <input id="noviaSetupSecret" type="password" autocomplete="off">
+          </div>
+          <button class="novia-auth-submit" id="noviaAuthSubmit" type="submit">MASUK</button>
+          <div id="noviaAuthMessage" role="status" aria-live="polite"></div>
+        </form>
+        <button class="novia-auth-switch" id="noviaAuthMode" type="button">Pembuatan akun pertama</button>
+      </div>`;
     document.body.appendChild(overlay);
-    return overlay;
-  }
+    authOverlay = overlay;
 
-  function showLogin() {
-    const overlay = createLoginScreen();
-    const form = overlay.querySelector("#noviaLoginForm");
-    const errorBox = overlay.querySelector("#noviaAuthError");
-    const submitButton = form.querySelector("button");
+    const form = overlay.querySelector("#noviaAuthForm");
+    const modeButton = overlay.querySelector("#noviaAuthMode");
+    const setupWrap = overlay.querySelector("#noviaSetupSecretWrap");
+    const title = overlay.querySelector("#noviaAuthTitle");
+    const description = overlay.querySelector("#noviaAuthDescription");
+    const submit = overlay.querySelector("#noviaAuthSubmit");
+    const message = overlay.querySelector("#noviaAuthMessage");
+    let setupMode = false;
 
-    return new Promise(resolve => {
-      form.addEventListener("submit", async event => {
-        event.preventDefault();
-        if (submitButton.disabled) return;
+    modeButton.addEventListener("click", () => {
+      setupMode = !setupMode;
+      setupWrap.hidden = !setupMode;
+      title.textContent = setupMode ? "Buat akun pemilik" : "Masuk ke NOVIA HOME";
+      description.textContent = setupMode
+        ? "Gunakan setup secret Worker untuk membuat akun pertama. Jangan bagikan secret ini."
+        : "Gunakan username dan password untuk membuka dashboard rumah.";
+      submit.textContent = setupMode ? "BUAT AKUN" : "MASUK";
+      modeButton.textContent = setupMode ? "Kembali ke login" : "Pembuatan akun pertama";
+      overlay.querySelector("#noviaAuthPassword").setAttribute("autocomplete", setupMode ? "new-password" : "current-password");
+      message.textContent = "";
+    });
 
-        const username = form.elements.username.value.trim();
-        const password = form.elements.password.value;
-
-        submitButton.disabled = true;
-        submitButton.textContent = "MEMERIKSA...";
-        errorBox.textContent = "";
-
-        try {
-          const result = await authRequest("/api/auth/login", { username, password });
-          if (!result.token) throw new Error("Server tidak mengirim session token.");
-
-          saveSessionToken(result.token);
-          overlay.remove();
-          resolve(true);
-        } catch (error) {
-          errorBox.textContent = error.message || "Login gagal.";
-          submitButton.disabled = false;
-          submitButton.textContent = "LOGIN";
-          form.elements.password.value = "";
-          form.elements.password.focus();
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      message.textContent = "";
+      submit.disabled = true;
+      submit.textContent = setupMode ? "MEMBUAT AKUN..." : "MEMERIKSA...";
+      const username = overlay.querySelector("#noviaAuthUsername").value.trim();
+      const password = overlay.querySelector("#noviaAuthPassword").value;
+      const setupSecret = overlay.querySelector("#noviaSetupSecret").value;
+      try {
+        const endpoint = setupMode ? "/api/auth/setup" : "/api/auth/login";
+        const payload = setupMode
+          ? { username, password, setup_secret: setupSecret }
+          : { username, password };
+        const response = await fetch(API_URL + endpoint, {
+          method: "POST", cache: "no-store",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success !== true || typeof data.token !== "string") {
+          throw new Error(data.error || `Autentikasi gagal (HTTP ${response.status})`);
         }
-      });
+        localStorage.setItem(SESSION_KEY, data.token);
+        window.location.reload();
+      } catch (error) {
+        message.textContent = error.message || "Tidak dapat menghubungi layanan login.";
+      } finally {
+        submit.disabled = false;
+        submit.textContent = setupMode ? "BUAT AKUN" : "MASUK";
+      }
     });
   }
 
-  async function initializeAuthentication() {
-    sessionToken = getSessionToken();
-
-    if (sessionToken) {
-      try {
-        await authRequest("/api/auth/me");
-        return true;
-      } catch (error) {
-        clearSessionToken();
-      }
-    }
-
-    return showLogin();
+  function showAuthOverlay() {
+    buildAuthUI();
+    authOverlay.hidden = false;
+    document.body.style.overflow = "hidden";
   }
 
-  async function logout() {
+  function hideAuthOverlay() {
+    if (authOverlay) authOverlay.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  async function bootstrapAuth() {
+    buildAuthUI();
+    const token = readSessionToken();
+    if (!token) { showAuthOverlay(); return; }
     try {
-      if (sessionToken) await authRequest("/api/auth/logout", {});
-    } catch (error) {
-      console.warn("NOVIA HOME: logout server gagal:", error);
-    } finally {
+      const response = await fetch(API_URL + "/api/auth/me", {
+        method: "GET", cache: "no-store",
+        headers: { "Accept": "application/json", "Authorization": `Bearer ${token}` }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success !== true) throw new Error("Sesi tidak valid");
+      authReady = true;
+      hideAuthOverlay();
+      const logout = document.getElementById("noviaLogoutButton");
+      if (logout) logout.hidden = false;
+      loadStatus();
+    } catch (_) {
+      clearSessionToken();
+      showAuthOverlay();
+    }
+  }
+
+  function addLogoutButton() {
+    const topbar = document.querySelector(".topbar");
+    if (!topbar || document.getElementById("noviaLogoutButton")) return;
+    const button = document.createElement("button");
+    button.id = "noviaLogoutButton";
+    button.type = "button";
+    button.className = "novia-logout";
+    button.textContent = "KELUAR";
+    button.hidden = true;
+    button.addEventListener("click", async () => {
+      if (!window.confirm("Keluar dari akun NOVIA HOME?")) return;
+      const token = readSessionToken();
+      try {
+        await fetch(API_URL + "/api/auth/logout", {
+          method: "POST", cache: "no-store",
+          headers: { "Authorization": `Bearer ${token}`, "Accept": "application/json" }
+        });
+      } catch (_) {}
       clearSessionToken();
       window.location.reload();
-    }
-  }
-
-  const authenticated = await initializeAuthentication();
-  if (!authenticated) return;
-
-  // Tombol logout dibuat otomatis agar index.html tidak perlu diubah.
-  const topbar = document.querySelector(".topbar");
-  if (topbar && !document.getElementById("noviaLogoutButton")) {
-    const logoutButton = document.createElement("button");
-    logoutButton.type = "button";
-    logoutButton.id = "noviaLogoutButton";
-    logoutButton.className = "theme-toggle";
-    logoutButton.textContent = "LOGOUT";
-    logoutButton.setAttribute("aria-label", "Keluar dari NOVIA HOME");
-    logoutButton.addEventListener("click", async () => {
-      if (window.confirm("Keluar dari akun NOVIA HOME?")) await logout();
     });
-    topbar.appendChild(logoutButton);
+    topbar.appendChild(button);
   }
 
   // ==========================================
@@ -214,11 +187,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   })();
 
-  let currentTheme = savedTheme === "dark" ? "dark" : "light";
+  let currentTheme =
+    savedTheme === "dark" ? "dark" : "light";
 
   function applyTheme(theme) {
     currentTheme = theme;
-    document.documentElement.setAttribute("data-theme", theme);
+
+    document.documentElement.setAttribute(
+      "data-theme",
+      theme
+    );
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) {
@@ -226,10 +204,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const isLight = theme === "light";
+
     themeButton.innerHTML = `
-      <span class="theme-toggle-icon">${isLight ? "☀" : "☾"}</span>
+      <span class="theme-toggle-icon">
+        ${isLight ? "☀" : "☾"}
+      </span>
       <span>${isLight ? "LIGHT" : "DARK"}</span>
     `;
+
     themeButton.setAttribute(
       "aria-label",
       isLight ? "Aktifkan Dark Mode" : "Aktifkan Light Mode"
@@ -242,18 +224,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  if (topbar) topbar.appendChild(themeButton);
+  const topbar = document.querySelector(".topbar");
+
+  if (topbar) {
+    topbar.appendChild(themeButton);
+  }
 
   themeButton.addEventListener("click", () => {
-    applyTheme(currentTheme === "dark" ? "light" : "dark");
+    applyTheme(
+      currentTheme === "dark" ? "light" : "dark"
+    );
   });
 
   applyTheme(currentTheme);
 
   // ==========================================
   // DEVICE LOCATION — GPS + reverse geocoding
+  // Requires HTTPS and location permission from the browser.
   // ==========================================
-
   const locationElement = document.getElementById("deviceLocation");
 
   function setLocationLabel(message, isError = false) {
@@ -279,10 +267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const { latitude, longitude } = position.coords;
       try {
         const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&zoom=18&addressdetails=1`;
-        const response = await fetch(url, {
-          headers: { Accept: "application/json" },
-          cache: "no-store"
-        });
+        const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         const a = data.address || {};
@@ -318,7 +303,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   const CONTROL_TIMEOUT = 10000;
 
   const statusElement = document.getElementById("connectionStatus");
-  const statusPill = statusElement ? statusElement.closest(".demo-pill") : null;
+  const statusPill = statusElement
+    ? statusElement.closest(".demo-pill")
+    : null;
+
   const cards = [...document.querySelectorAll(".device-card")];
   const note = document.querySelector(".demo-note");
   const summaryCards = [...document.querySelectorAll(".summary-card")];
@@ -355,7 +343,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const apiHealth = document.getElementById("apiHealth");
   let esp32Online = null;
   let lastDeviceOnlineAt = null;
-  let previousDeviceState = null;
 
   function setHealthCard(element, textId, state, message) {
     if (!element) return;
@@ -386,7 +373,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   let connectionHistory = readConnectionHistory();
 
   function renderConnectionHistory() {
-    if (historyCount) historyCount.textContent = `${connectionHistory.length} kejadian tersimpan`;
+    if (historyCount) {
+      historyCount.textContent = `${connectionHistory.length} kejadian tersimpan`;
+    }
     if (!historyList) return;
 
     historyList.replaceChildren();
@@ -401,6 +390,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     connectionHistory.forEach(item => {
       const entry = document.createElement("li");
       entry.className = `history-entry history-${item.state || "info"}`;
+
       const marker = document.createElement("span");
       marker.className = "history-marker";
       marker.setAttribute("aria-hidden", "true");
@@ -425,7 +415,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function recordConnectionEvent(source, state, title, detail) {
-    const item = { time: new Date().toISOString(), source, state, title, detail };
+    const item = {
+      time: new Date().toISOString(),
+      source, state, title, detail
+    };
     connectionHistory.unshift(item);
     connectionHistory = connectionHistory.slice(0, HISTORY_LIMIT);
     try {
@@ -457,11 +450,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateReliability(state, latency = null) {
     const browserOnline = navigator.onLine;
-    setHealthCard(browserHealth, "browserHealthText",
-      browserOnline ? "online" : "offline",
-      browserOnline ? "Browser online" : "Tidak ada jaringan");
-    const apiMessage = state === "online" ? "Cloud API terhubung"
-      : state === "checking" ? "Memeriksa layanan..." : "Tidak terjangkau";
+    setHealthCard(browserHealth, "browserHealthText", browserOnline ? "online" : "offline", browserOnline ? "Browser online" : "Tidak ada jaringan");
+    const apiMessage = state === "online"
+      ? "Cloud API terhubung"
+      : state === "checking"
+        ? "Memeriksa layanan..."
+        : "Tidak terjangkau";
     setHealthCard(apiHealth, "apiHealthText", state, apiMessage);
     const sync = document.getElementById("lastSyncText");
     const latencyNode = document.getElementById("latencyText");
@@ -475,14 +469,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     esp32Online = isOnline;
     if (isOnline === true) lastDeviceOnlineAt = new Date();
     const known = typeof isOnline === "boolean";
-    const message = !known ? "Status ESP32 belum dapat diverifikasi"
-      : isOnline ? "ESP32 ONLINE · terhubung ke Blynk"
-      : "ESP32 OFFLINE · tidak terhubung ke Blynk";
-    setHealthCard(deviceHealth, "deviceHealthText",
-      !known ? "checking" : isOnline ? "online" : "offline", message);
-    if (deviceLastSeenText) {
-      deviceLastSeenText.textContent = lastDeviceOnlineAt ? formatClock(lastDeviceOnlineAt) : "Belum pernah online";
-    }
+    const message = !known ? "Status ESP32 belum dapat diverifikasi" : isOnline ? "ESP32 ONLINE · terhubung ke Blynk" : "ESP32 OFFLINE · tidak terhubung ke Blynk";
+    setHealthCard(deviceHealth, "deviceHealthText", !known ? "checking" : isOnline ? "online" : "offline", message);
+    if (deviceLastSeenText) deviceLastSeenText.textContent = lastDeviceOnlineAt ? formatClock(lastDeviceOnlineAt) : "Belum pernah online";
     if (deviceHealthNote) {
       deviceHealthNote.textContent = !known
         ? "Cloud API belum dapat memverifikasi kondisi ESP32. Periksa koneksi internet HP atau layanan Cloudflare/Blynk."
@@ -499,12 +488,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       card.classList.toggle("device-unreachable", !isOnline);
     });
     if (known && previousDeviceState !== null && previousDeviceState !== isOnline) {
-      recordConnectionEvent("ESP32", isOnline ? "online" : "offline",
-        isOnline ? "ESP32 kembali online" : "ESP32 offline",
-        isOnline ? "Perangkat kembali terdeteksi oleh Blynk Cloud." : "Blynk Cloud tidak lagi mendeteksi perangkat.");
+      recordConnectionEvent("ESP32", isOnline ? "online" : "offline", isOnline ? "ESP32 kembali online" : "ESP32 offline", isOnline ? "Perangkat kembali terdeteksi oleh Blynk Cloud." : "Blynk Cloud tidak lagi mendeteksi perangkat.");
     }
     if (known) previousDeviceState = isOnline;
   }
+  let previousDeviceState = null;
 
   function scheduleNextCheck(delay) {
     if (nextCheckTimer) window.clearTimeout(nextCheckTimer);
@@ -517,7 +505,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   function formatClock(date) {
     if (!date) return "Belum pernah";
     return date.toLocaleTimeString("id-ID", {
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
     });
   }
 
@@ -527,13 +518,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (recordTransition && state !== "checking" && state !== previousApiState) {
       if (state === "online") {
-        recordConnectionEvent("API", "online",
-          previousApiState === "offline" ? "API pulih" : "API terhubung",
-          latency === null ? "Layanan API berhasil dijangkau." : `Layanan API merespons dalam ${latency} ms.`);
+        recordConnectionEvent("API", "online", previousApiState === "offline" ? "API pulih" : "API terhubung", latency === null ? "Layanan API berhasil dijangkau." : `Layanan API merespons dalam ${latency} ms.`);
       } else if (state === "offline") {
-        recordConnectionEvent("API", "offline",
-          previousApiState === "online" ? "API terputus" : "API tidak tersedia",
-          "Dashboard gagal membaca status dari API.");
+        recordConnectionEvent("API", "offline", previousApiState === "online" ? "API terputus" : "API tidak tersedia", "Dashboard gagal membaca status dari API.");
       }
       previousApiState = state;
     }
@@ -544,13 +531,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const lastSeenText = formatClock(lastSuccessfulCheck);
-    const latencyText = lastLatency === null ? "--" : `${lastLatency} ms`;
+    const latencyText = lastLatency === null
+      ? "--"
+      : `${lastLatency} ms`;
+
     updateReliability(state, latency);
 
     if (statusElement) {
-      statusElement.textContent = connected ? `API ONLINE · ${latencyText}`
-        : checking ? "API CONNECTING..." : "API OFFLINE";
-      statusElement.title = `Last seen: ${lastSeenText}` +
+      if (connected) {
+        statusElement.textContent = `API ONLINE · ${latencyText}`;
+      } else if (checking) {
+        statusElement.textContent = "API CONNECTING...";
+      } else {
+        statusElement.textContent = "API OFFLINE";
+      }
+
+      statusElement.title =
+        `Last seen: ${lastSeenText}` +
         (lastLatency === null ? "" : ` | Respons terakhir: ${latencyText}`);
     }
 
@@ -558,20 +555,35 @@ document.addEventListener("DOMContentLoaded", async () => {
       statusPill.classList.toggle("is-online", connected);
       statusPill.classList.toggle("is-offline", state === "offline");
       statusPill.classList.toggle("is-checking", checking);
-      statusPill.setAttribute("aria-label",
-        connected ? `API online, respons ${latencyText}, terakhir terlihat ${lastSeenText}`
-          : checking ? "Sedang memeriksa koneksi API"
-          : `API offline, terakhir terlihat ${lastSeenText}`);
+      statusPill.setAttribute(
+        "aria-label",
+        connected
+          ? `API online, respons ${latencyText}, terakhir terlihat ${lastSeenText}`
+          : checking
+            ? "Sedang memeriksa koneksi API"
+            : `API offline, terakhir terlihat ${lastSeenText}`
+      );
     }
 
     if (summaryCards[0]) {
       const strong = summaryCards[0].querySelector("strong");
       const small = summaryCards[0].querySelector(".summary-note");
-      if (strong) strong.textContent = connected ? "Terhubung"
-        : checking ? "Memeriksa..." : "Tidak terhubung";
-      if (small) small.textContent = connected
-        ? `Worker aktif · ${latencyText} · ${lastSeenText}`
-        : checking ? "Memeriksa API..." : `Last seen: ${lastSeenText}`;
+
+      if (strong) {
+        strong.textContent = connected
+          ? "Terhubung"
+          : checking
+            ? "Memeriksa..."
+            : "Tidak terhubung";
+      }
+
+      if (small) {
+        small.textContent = connected
+          ? `Worker aktif · ${latencyText} · ${lastSeenText}`
+          : checking
+            ? "Memeriksa API..."
+            : `Last seen: ${lastSeenText}`;
+      }
     }
 
     if (summaryCards[1]) {
@@ -591,8 +603,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (systemRows[4]) {
       const value = systemRows[4].querySelector("strong");
       if (value) {
-        value.textContent = connected ? `API sehat · ${latencyText}`
-          : checking ? "Memeriksa koneksi API..." : `API gagal · Last seen ${lastSeenText}`;
+        value.textContent = connected
+          ? `API sehat · ${latencyText}`
+          : checking
+            ? "Memeriksa koneksi API..."
+            : `API gagal · Last seen ${lastSeenText}`;
         value.classList.remove("pending");
       }
     }
@@ -600,35 +615,41 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (note) {
       note.textContent = connected
         ? `Status channel disinkronkan dengan Blynk IoT. Respons API ${latencyText}.`
-        : checking ? "Memeriksa koneksi API dan sinkronisasi channel..."
-        : "Gagal memperbarui status. Dashboard akan mencoba kembali otomatis.";
+        : checking
+          ? "Memeriksa koneksi API dan sinkronisasi channel..."
+          : "Gagal memperbarui status. Dashboard akan mencoba kembali otomatis.";
     }
   }
 
   function updateCard(channel, value) {
-    const card = cards.find(item => Number(item.dataset.channel) === channel);
+    const card = cards.find(
+      item => Number(item.dataset.channel) === channel
+    );
     if (!card) return;
+
     const button = card.querySelector(".toggle-button");
     const badge = card.querySelector(".state-badge");
     const label = card.querySelector(".toggle-label");
     const isOn = value === 1;
+
     card.classList.toggle("is-on", isOn);
 
     if (button) {
       button.setAttribute("aria-pressed", String(isOn));
-      button.setAttribute("aria-label", `${channelNames[channel]}: ${isOn ? "ON" : "OFF"}`);
+      button.setAttribute(
+        "aria-label",
+        `${channelNames[channel]}: ${isOn ? "ON" : "OFF"}`
+      );
     }
+
     if (badge) badge.textContent = isOn ? "ON" : "OFF";
     if (label) label.textContent = isOn ? "MATIKAN" : "NYALAKAN";
   }
 
-  async function handleExpiredSession() {
-    clearSessionToken();
-    window.alert("Sesi login telah berakhir. Silakan login kembali.");
-    window.location.reload();
-  }
-
   async function loadStatus() {
+    // Endpoint status juga dilindungi session Worker V5.
+    if (!authReady || !readSessionToken()) return;
+    // Cegah request status bertumpuk.
     if (refreshing || document.visibilityState === "hidden") return;
 
     refreshing = true;
@@ -638,7 +659,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (refreshButton) refreshButton.disabled = true;
 
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), API_TIMEOUT);
+    const timeoutId = window.setTimeout(
+      () => controller.abort(),
+      API_TIMEOUT
+    );
+
     const startedAt = performance.now();
 
     try {
@@ -648,29 +673,44 @@ document.addEventListener("DOMContentLoaded", async () => {
         signal: controller.signal,
         headers: {
           "Accept": "application/json",
-          "Authorization": `Bearer ${sessionToken}`
+          "Authorization": `Bearer ${readSessionToken()}`
         }
       });
 
       if (response.status === 401) {
-        await handleExpiredSession();
-        return;
+        clearSessionToken();
+        authReady = false;
+        showAuthOverlay();
+        throw new Error("Sesi login berakhir. Silakan login kembali.");
       }
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
 
       const data = await response.json();
-      if (data.success !== true ||
-          typeof data.deviceOnline !== "boolean" ||
-          !data.channels || typeof data.channels !== "object") {
+
+      if (
+        data.success !== true ||
+        typeof data.deviceOnline !== "boolean" ||
+        !data.channels ||
+        typeof data.channels !== "object"
+      ) {
         throw new Error("Respons API tidak valid");
       }
 
-      const values = [0, 1, 2, 3].map(index => Number(data.channels[`V${index}`]));
+      const values = [0, 1, 2, 3].map(index =>
+        Number(data.channels[`V${index}`])
+      );
+
       if (values.some(value => value !== 0 && value !== 1)) {
         throw new Error("Nilai datastream tidak valid");
       }
 
-      const latency = Math.max(0, Math.round(performance.now() - startedAt));
+      const latency = Math.max(
+        0,
+        Math.round(performance.now() - startedAt)
+      );
+
       values.forEach((value, index) => updateCard(index, value));
       updateDeviceHealth(data.deviceOnline);
       consecutiveFailures = 0;
@@ -680,6 +720,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       consecutiveFailures += 1;
       updateDeviceHealth(null);
       setConnection("offline");
+
       if (error.name === "AbortError") {
         console.warn(`NOVIA HOME API timeout (${API_TIMEOUT} ms)`);
       } else {
@@ -691,15 +732,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       refreshing = false;
       requestInFlight = false;
       if (refreshButton) refreshButton.disabled = false;
-      const retryDelay = refreshAfterCurrentRequest ? 500
-        : consecutiveFailures === 0 ? API_CHECK_INTERVAL
-        : Math.min(API_CHECK_INTERVAL * (2 ** Math.min(consecutiveFailures, 3)), 30000);
+      const retryDelay = refreshAfterCurrentRequest
+        ? 500
+        : consecutiveFailures === 0
+          ? API_CHECK_INTERVAL
+          : Math.min(API_CHECK_INTERVAL * (2 ** Math.min(consecutiveFailures, 3)), 30000);
       refreshAfterCurrentRequest = false;
       scheduleNextCheck(retryDelay);
     }
   }
 
   async function controlDevice(channel, value, button) {
+    // Satu perintah kontrol pada satu waktu untuk mencegah klik berulang
+    // atau perintah bersamaan yang dapat saling menimpa.
     if (controlInFlight || !button || button.disabled) return;
 
     if (!navigator.onLine) {
@@ -707,9 +752,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
+    const sessionToken = readSessionToken();
+    if (!authReady || !sessionToken) {
+      showAuthOverlay();
+      return;
+    }
+
     const label = button.querySelector(".toggle-label");
     const previousLabel = label ? label.textContent : "";
-    const controlButtons = cards.map(card => card.querySelector(".toggle-button")).filter(Boolean);
+    const controlButtons = cards
+      .map(card => card.querySelector(".toggle-button"))
+      .filter(Boolean);
 
     controlInFlight = true;
     controlButtons.forEach(item => { item.disabled = true; });
@@ -735,8 +788,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       const result = await response.json().catch(() => ({}));
 
       if (response.status === 401) {
-        await handleExpiredSession();
-        return;
+        clearSessionToken();
+        authReady = false;
+        showAuthOverlay();
+        throw new Error("Sesi login berakhir. Silakan login kembali.");
       }
       if (!response.ok || !result.success) {
         throw new Error(result.error || `Perintah gagal (HTTP ${response.status})`);
@@ -759,6 +814,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       controlInFlight = false;
       controlButtons.forEach(item => { item.disabled = esp32Online !== true; });
 
+      // Jika polling status sedang berjalan saat perintah selesai, minta
+      // satu verifikasi segera setelah polling tersebut selesai.
       if (refreshing) {
         refreshAfterCurrentRequest = true;
       } else {
@@ -772,18 +829,26 @@ document.addEventListener("DOMContentLoaded", async () => {
   cards.forEach(card => {
     const button = card.querySelector(".toggle-button");
     if (!button) return;
+
     const channel = Number(card.dataset.channel);
-    if (!Number.isInteger(channel) || channel < 0 || channel > 3) return;
+
+    if (!Number.isInteger(channel) || channel < 0 || channel > 3) {
+      return;
+    }
 
     button.addEventListener("click", () => {
       if (button.disabled) return;
-      const currentState = button.getAttribute("aria-pressed") === "true";
+
+      const currentState =
+        button.getAttribute("aria-pressed") === "true";
+
       controlDevice(channel, currentState ? 0 : 1, button);
     });
   });
 
   setConnection("checking");
-  loadStatus();
+  addLogoutButton();
+  bootstrapAuth();
 
   if (refreshButton) {
     refreshButton.addEventListener("click", () => {
@@ -797,10 +862,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const state = isOnline ? "online" : "offline";
     if (state === previousBrowserState) return;
     if (previousBrowserState !== null) {
-      recordConnectionEvent("Browser", state,
+      recordConnectionEvent(
+        "Browser", state,
         isOnline ? "Jaringan browser pulih" : "Jaringan browser terputus",
-        isOnline ? "Perangkat kembali memiliki koneksi jaringan."
-          : "Browser mendeteksi perangkat tidak memiliki koneksi jaringan.");
+        isOnline ? "Perangkat kembali memiliki koneksi jaringan." : "Browser mendeteksi perangkat tidak memiliki koneksi jaringan."
+      );
     }
     previousBrowserState = state;
   }
@@ -817,9 +883,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   window.addEventListener("offline", () => {
     recordBrowserNetworkState(false);
-    setHealthCard(browserHealth, "browserHealthText", "offline", "Tidak ada jaringan pada browser");
+    // Offline pada HP/browser tidak membuktikan Cloud API ikut offline.
+    // Pertahankan status API terakhir dan perbarui indikator browser saja.
+    setHealthCard(
+      browserHealth,
+      "browserHealthText",
+      "offline",
+      "Tidak ada jaringan pada browser"
+    );
     if (note) {
-      note.textContent = "Koneksi jaringan HP/browser terputus. Status Cloud API terakhir dipertahankan sampai pemeriksaan berikutnya berhasil.";
+      note.textContent =
+        "Koneksi jaringan HP/browser terputus. Status Cloud API terakhir dipertahankan sampai pemeriksaan berikutnya berhasil.";
     }
   });
 
@@ -831,8 +905,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
+  // Polling adaptif: 5 detik saat sehat, backoff sampai 30 detik saat gagal.
+
   console.log(
-    "NOVIA HOME V5 - Session Auth + Reliability + Safe Control active",
+    "NOVIA HOME V5 - Reliability + Safe Control active",
     `interval=${API_CHECK_INTERVAL}ms`,
     `timeout=${API_TIMEOUT}ms`
   );
@@ -873,6 +949,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Selalu mulai dari Kontrol Saklar. Hash lama tidak boleh membuat
+  // dashboard terbuka di tab Monitoring/Otomasi setelah refresh.
   const defaultTab = document.querySelector('.main-tab[data-tab="panelControl"]') || tabs[0];
   activateTab(defaultTab, false);
 });

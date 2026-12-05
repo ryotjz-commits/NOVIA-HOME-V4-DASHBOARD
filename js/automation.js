@@ -285,6 +285,10 @@
   // =====================================
 
   async function loadActiveTimers() {
+    // Jangan meminta endpoint terlindungi sebelum sesi login tersedia.
+    // Setelah login berhasil, app.js memuat ulang halaman dan fungsi ini berjalan kembali.
+    if (!getSessionToken()) return;
+
     try {
       const data = await request("/api/timers");
 
@@ -565,7 +569,7 @@
 
   async function loadSchedules() {
     const container = $("scheduleList");
-    if (!container) return;
+    if (!container || !getSessionToken()) return;
 
     try {
       const data = await request("/api/schedules");
