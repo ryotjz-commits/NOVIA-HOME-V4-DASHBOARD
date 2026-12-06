@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -88,17 +89,44 @@
     href="./css/ui-refresh.css?v=20261206-auth-v5"
   >
 
-  <link rel="stylesheet" href="./css/novia-sidebar.css?v=20261206-redesign">\n</head>
+  <link rel="stylesheet" href="./css/novia-sidebar.css?v=20261206-redesign">
+</head>
 
 <body>
 
-  <div class="app-shell">
+  <div class="app-shell">\n
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+    <aside class="novia-sidebar" id="noviaSidebar" aria-label="Menu utama" aria-hidden="true">
+      <div class="sidebar-heading">
+        <span class="sidebar-brand-mark">N</span>
+        <div><strong>NOVIA HOME</strong><small>SMART CONTROL</small></div>
+        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Tutup menu">×</button>
+      </div>
+
+      <div class="sidebar-section-label">UTAMA</div>
+      <button class="sidebar-link is-current" type="button" data-target-tab="tabControl"><span>⌂</span>Beranda</button>
+      <button class="sidebar-link" type="button" data-target-tab="tabDevices"><span>◇</span>Perangkat</button>
+      <button class="sidebar-link" type="button" data-target-tab="tabMonitor"><span>⌁</span>Aktivitas & Sistem</button>
+
+      <div class="sidebar-section-label">OTOMATISASI</div>
+      <button class="sidebar-link" type="button" data-target-tab="tabAutomation"><span>◷</span>Timer & Jadwal</button>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-profile">
+          <span class="profile-avatar">NH</span>
+          <span><strong>NOVIA HOME</strong><small>Dashboard IoT</small></span>
+        </div>
+        <button class="sidebar-link" type="button" id="sidebarTheme"><span>☼</span>Tema tampilan</button>
+      </div>
+    </aside>
+
 
     <!-- =====================================
          TOPBAR
     ====================================== -->
 
     <header class="topbar">
+
       <button class="sidebar-trigger" id="sidebarOpen" type="button"
         aria-label="Buka menu" aria-expanded="false" aria-controls="noviaSidebar">
         <span aria-hidden="true">☰</span>
@@ -1090,7 +1118,8 @@
      APPLICATION JAVASCRIPT
 ========================================== -->
 
-<script src="./js/sidebar.js?v=20261206-redesign"></script><script src="./js/app.js?v=20261206-auth-v5"></script>
+<script src="./js/sidebar.js?v=20261206-redesign-fix"></script>
+<script src="./js/app.js?v=20261206-auth-v5"></script>
   <script src="./js/automation.js?v=20261206-auth-v5"></script>
 
 
