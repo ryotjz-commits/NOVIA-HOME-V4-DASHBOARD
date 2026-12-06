@@ -1,0 +1,55 @@
+
+/* NOVIA HOME V5 — responsive sidebar/dashboard visual layer */
+:root {
+  --nh-bg: #0b141e; --nh-panel: #142335; --nh-panel-2: #192b40;
+  --nh-line: #26384c; --nh-text: #edf4fb; --nh-muted: #91a2b5;
+  --nh-accent: #08a9c9; --nh-green: #24cf80;
+}
+body { background:var(--nh-bg)!important; color:var(--nh-text); }
+.app-shell { max-width:1440px; margin:0 auto; }
+.topbar { position:sticky; top:0; z-index:30; background:rgba(20,35,53,.96)!important;
+  border-bottom:1px solid var(--nh-line); backdrop-filter:blur(14px); }
+.sidebar-trigger { display:inline-flex; align-items:center; justify-content:center;
+  width:44px;height:44px;border:1px solid var(--nh-line);border-radius:14px;
+  background:var(--nh-panel-2);color:var(--nh-text);font-size:22px;cursor:pointer; }
+.sidebar-backdrop { position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.62); }
+.sidebar-backdrop[hidden] { display:none; }
+.novia-sidebar { position:fixed; z-index:90; inset:0 auto 0 0; width:min(330px,86vw);
+  display:flex; flex-direction:column; padding:22px 18px 18px;
+  background:#142335; border-right:1px solid #26384c;
+  transform:translateX(-105%); transition:transform .24s ease; overflow:auto; }
+.novia-sidebar.is-open { transform:translateX(0); }
+.sidebar-heading { display:flex; align-items:center; gap:12px; padding:4px 4px 22px;
+  border-bottom:1px solid #26384c; margin-bottom:18px; }
+.sidebar-brand-mark,.profile-avatar { display:grid; place-items:center; flex:none;
+  width:44px;height:44px;border-radius:14px;background:#08a9c9;color:white;font-weight:800; }
+.sidebar-heading strong,.sidebar-profile strong { display:block; letter-spacing:.04em; }
+.sidebar-heading small,.sidebar-profile small { display:block;color:#91a2b5;font-size:11px;margin-top:3px; }
+.sidebar-close { margin-left:auto;border:0;background:transparent;color:#edf4fb;font-size:28px; }
+.sidebar-section-label { color:#91a2b5;font-size:12px;font-weight:800;letter-spacing:.12em;
+  margin:14px 8px 8px; }
+.sidebar-link { display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px;
+  border:0;border-radius:13px;background:transparent;color:#cbd7e4;text-align:left;
+  font:inherit;cursor:pointer;margin:2px 0; }
+.sidebar-link span { width:24px;text-align:center;font-size:20px; }
+.sidebar-link:hover,.sidebar-link.is-current { background:#eaf2f8;color:#142335; }
+.sidebar-bottom { margin-top:auto;padding-top:18px;border-top:1px solid #26384c; }
+.sidebar-profile { display:flex;align-items:center;gap:12px;padding:8px 8px 14px; }
+.profile-avatar { width:40px;height:40px;border-radius:50%; }
+.welcome { margin-top:22px; }
+.main-tabs { border:1px solid var(--nh-line);background:var(--nh-panel);border-radius:16px;padding:6px; }
+.main-tab { border-radius:12px; }
+.device-card,.automation-card,.stat-card,.panel-card {
+  background:var(--nh-panel)!important;border:1px solid var(--nh-line)!important;
+  border-radius:22px!important;box-shadow:none!important; }
+button, input, select { font:inherit; }
+@media(max-width:700px) {
+  .topbar { padding:10px 14px!important; gap:10px; }
+  .brand { min-width:0; }
+  .brand strong { font-size:15px; }
+  .welcome { padding:18px!important; }
+  .main-tabs { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px; }
+  .main-tab { padding:10px 4px!important;font-size:11px!important; }
+  #main-content { padding-left:14px!important;padding-right:14px!important; }
+  .device-grid,.stats-grid { gap:10px!important; }
+}
