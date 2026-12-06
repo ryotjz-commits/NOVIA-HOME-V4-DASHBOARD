@@ -64,3 +64,146 @@ body.sidebar-visible { overflow:hidden; }
 @media (min-width: 701px) {
   .novia-sidebar { width:320px; }
 }
+
+
+/* ==========================================
+   NOVIA HOME V5 — FINAL SIDEBAR + THEME FIX
+   ========================================== */
+
+/* Logout stays at the very bottom of the drawer. */
+.sidebar-bottom { margin-top:auto !important; padding-top:18px; }
+.sidebar-logout {
+  display:flex !important; align-items:center; justify-content:flex-start;
+  gap:13px; width:100%; margin-top:8px; padding:13px 12px;
+  border:1px solid rgba(220,80,80,.22); border-radius:13px;
+  background:rgba(220,80,80,.09); color:#ff8585;
+  font:inherit; font-weight:700; text-align:left; cursor:pointer;
+}
+.sidebar-logout[hidden] { display:none !important; }
+.sidebar-logout:hover { background:rgba(220,80,80,.16); }
+
+/* Shared transition for surfaces that previously retained dark hard-coded colors. */
+body, .topbar, .novia-sidebar, .sidebar-heading, .sidebar-link,
+.sidebar-profile, .sidebar-trigger, .sidebar-close,
+.device-card, .automation-card, .connection-mode,
+.connection-mode-card, .summary-card, .reliability-panel,
+.reliability-history, .system-panel, .health-item,
+.health-meta > div, .schedule-item, .schedule-empty,
+.timer-countdown, .history-entry, .history-empty, .router-card,
+input, select, textarea, .theme-toggle {
+  transition: background-color .22s ease, color .22s ease,
+    border-color .22s ease, box-shadow .22s ease;
+}
+
+/* LIGHT MODE — sidebar, header and cards */
+html[data-theme="light"] body {
+  background:#f3f6fa !important; color:#203044 !important;
+}
+html[data-theme="light"] .topbar {
+  background:rgba(255,255,255,.96) !important;
+  border-color:#e1e7ef !important; color:#203044 !important;
+}
+html[data-theme="light"] .novia-sidebar {
+  background:#fff !important; border-color:#e1e7ef !important;
+  color:#203044 !important; box-shadow:12px 0 36px rgba(22,38,58,.12);
+}
+html[data-theme="light"] .sidebar-heading { border-color:#e1e7ef !important; }
+html[data-theme="light"] .sidebar-heading strong,
+html[data-theme="light"] .sidebar-profile strong { color:#203044 !important; }
+html[data-theme="light"] .sidebar-heading small,
+html[data-theme="light"] .sidebar-profile small,
+html[data-theme="light"] .sidebar-section-label { color:#738197 !important; }
+html[data-theme="light"] .sidebar-link { color:#42536a !important; }
+html[data-theme="light"] .sidebar-link:hover,
+html[data-theme="light"] .sidebar-link.is-current {
+  background:#eaf2fb !important; color:#176b9a !important;
+}
+html[data-theme="light"] .sidebar-bottom { border-color:#e1e7ef !important; }
+html[data-theme="light"] .sidebar-close { color:#203044 !important; }
+html[data-theme="light"] .sidebar-trigger {
+  background:#f2f6fa !important; color:#203044 !important; border-color:#dfe6ef !important;
+}
+html[data-theme="light"] .device-card,
+html[data-theme="light"] .automation-card,
+html[data-theme="light"] .connection-mode,
+html[data-theme="light"] .summary-card,
+html[data-theme="light"] .reliability-panel,
+html[data-theme="light"] .reliability-history,
+html[data-theme="light"] .system-panel,
+html[data-theme="light"] .health-item,
+html[data-theme="light"] .health-meta > div,
+html[data-theme="light"] .schedule-item,
+html[data-theme="light"] .schedule-empty,
+html[data-theme="light"] .timer-countdown,
+html[data-theme="light"] .history-entry,
+html[data-theme="light"] .history-empty,
+html[data-theme="light"] .router-card,
+html[data-theme="light"] .panel-card {
+  background:#fff !important; color:#203044 !important; border-color:#e2e8f0 !important;
+}
+html[data-theme="light"] .connection-mode-card {
+  background:#f3f7fc !important; color:#203044 !important; border-color:#e2e8f0 !important;
+}
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] label,
+html[data-theme="light"] .section-heading,
+html[data-theme="light"] .section-heading h2,
+html[data-theme="light"] .device-card h3,
+html[data-theme="light"] .automation-card h3 {
+  color:#203044 !important;
+}
+html[data-theme="light"] p,
+html[data-theme="light"] .muted,
+html[data-theme="light"] .count-label,
+html[data-theme="light"] .summary-note,
+html[data-theme="light"] .info-note,
+html[data-theme="light"] .demo-note,
+html[data-theme="light"] .connection-mode-note,
+html[data-theme="light"] .device-card > p {
+  color:#718096 !important;
+}
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .automation-card input,
+html[data-theme="light"] .automation-card select,
+html[data-theme="light"] .automation-card input[type="time"] {
+  color:#203044 !important; background:#f4f7fb !important;
+  border-color:#dce4ee !important; color-scheme:light;
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder { color:#8a98aa !important; }
+html[data-theme="light"] .theme-toggle {
+  background:#f3f7fb !important; color:#34465d !important; border-color:#dce4ee !important;
+}
+html[data-theme="light"] .sidebar-logout {
+  color:#c53e48 !important; background:#fff1f1 !important; border-color:#f4d6d8 !important;
+}
+
+/* DARK MODE — explicit inverse palette for every sidebar surface. */
+html[data-theme="dark"] body { background:#0b141e !important; color:#edf4fb !important; }
+html[data-theme="dark"] .topbar {
+  background:rgba(20,35,53,.96) !important; color:#edf4fb !important; border-color:#26384c !important;
+}
+html[data-theme="dark"] .novia-sidebar {
+  background:#142335 !important; color:#edf4fb !important; border-color:#26384c !important;
+}
+html[data-theme="dark"] .sidebar-heading { border-color:#26384c !important; }
+html[data-theme="dark"] .sidebar-heading strong,
+html[data-theme="dark"] .sidebar-profile strong,
+html[data-theme="dark"] .sidebar-close { color:#edf4fb !important; }
+html[data-theme="dark"] .sidebar-link { color:#cbd7e4 !important; }
+html[data-theme="dark"] .sidebar-link:hover,
+html[data-theme="dark"] .sidebar-link.is-current {
+  background:#eaf2f8 !important; color:#142335 !important;
+}
+html[data-theme="dark"] .sidebar-section-label,
+html[data-theme="dark"] .sidebar-heading small,
+html[data-theme="dark"] .sidebar-profile small { color:#91a2b5 !important; }
+html[data-theme="dark"] .sidebar-bottom { border-color:#26384c !important; }
+html[data-theme="dark"] .sidebar-trigger {
+  background:#192b40 !important; color:#edf4fb !important; border-color:#26384c !important;
+}
