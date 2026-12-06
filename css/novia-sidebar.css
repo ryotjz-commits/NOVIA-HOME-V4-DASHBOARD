@@ -53,3 +53,14 @@ button, input, select { font:inherit; }
   #main-content { padding-left:14px!important;padding-right:14px!important; }
   .device-grid,.stats-grid { gap:10px!important; }
 }
+
+/* Navigation is now exclusively in the drawer. Keep original tab buttons
+   in the DOM because app.js uses them as the canonical tab controller. */
+.main-tabs { display:none !important; }
+body.sidebar-visible { overflow:hidden; }
+.sidebar-trigger { position:relative; z-index:31; flex:0 0 44px; }
+.topbar { justify-content:flex-start; }
+.brand { flex:1 1 auto; }
+@media (min-width: 701px) {
+  .novia-sidebar { width:320px; }
+}
