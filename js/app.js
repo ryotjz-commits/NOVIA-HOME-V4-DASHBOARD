@@ -146,8 +146,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function addLogoutButton() {
-    const topbar = document.querySelector(".topbar");
-    if (!topbar || document.getElementById("noviaLogoutButton")) return;
+    const logoutHost =
+      document.querySelector(".sidebar-bottom") ||
+      document.querySelector(".topbar");
+    if (!logoutHost || document.getElementById("noviaLogoutButton")) return;
     const button = document.createElement("button");
     button.id = "noviaLogoutButton";
     button.type = "button";
@@ -166,7 +168,8 @@ document.addEventListener("DOMContentLoaded", () => {
       clearSessionToken();
       window.location.reload();
     });
-    topbar.appendChild(button);
+    button.classList.add("sidebar-logout");
+    logoutHost.appendChild(button);
   }
 
   // ==========================================
