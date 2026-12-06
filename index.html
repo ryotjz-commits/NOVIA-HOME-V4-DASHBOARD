@@ -89,7 +89,7 @@
     href="./css/ui-refresh.css?v=20261206-auth-v5"
   >
 
-</head>
+  <link rel="stylesheet" href="./css/novia-sidebar.css?v=20261206-redesign">\n</head>
 
 <body>
 
@@ -99,7 +99,12 @@
          TOPBAR
     ====================================== -->
 
-    <header class="topbar">
+    <header class="topbar">\n
+      <button class="sidebar-trigger" id="sidebarOpen" type="button"
+        aria-label="Buka menu" aria-expanded="false" aria-controls="noviaSidebar">
+        <span aria-hidden="true">☰</span>
+      </button>
+
 
       <a
         class="brand"
@@ -1086,7 +1091,7 @@
      APPLICATION JAVASCRIPT
 ========================================== -->
 
-<script src="./js/app.js?v=20261206-auth-v5"></script>
+<script src="./js/sidebar.js?v=20261206-redesign"></script>\n<script src="./js/app.js?v=20261206-auth-v5"></script>
   <script src="./js/automation.js?v=20261206-auth-v5"></script>
 
 
