@@ -208,13 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const isLight = theme === "light";
 
-    themeButton.innerHTML = `
-      <span class="theme-toggle-icon">
-        ${isLight ? "☀" : "☾"}
-      </span>
-      <span>${isLight ? "LIGHT" : "DARK"}</span>
-    `;
-
+    
     themeButton.setAttribute(
       "aria-label",
       isLight ? "Aktifkan Dark Mode" : "Aktifkan Light Mode"
