@@ -43,7 +43,9 @@
       try {
         const theme = localStorage.getItem("novia-home-theme") || "light";
 
-        
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.setAttribute("data-theme", theme);
+
           const themeColor = document.querySelector(
             'meta[name="theme-color"]'
           );
@@ -129,20 +131,6 @@
         <span aria-hidden="true">☰</span>
       </button>
 
-
-      <a
-        class="brand"
-        href="./"
-        aria-label="NOVIA HOME Dashboard"
-      >
-        <span class="brand-mark" aria-hidden="true">N</span>
-
-        <span>
-          <strong>NOVIA HOME</strong>
-          <small>SMART CONTROL</small>
-        </span>
-      </a>
-
       <div
         class="demo-pill"
         role="status"
@@ -154,8 +142,6 @@
           MENGHUBUNGKAN...
         </span>
       </div>
-
-      <!-- Theme Switcher ditambahkan otomatis oleh app.js -->
 
     </header>
 
@@ -970,7 +956,7 @@
 
 
             <!-- LIVE TIMER COUNTDOWN -->
-            
+
 
 <div id="timerCountdown" class="timer-countdown" hidden>
 
@@ -1081,7 +1067,7 @@
       <div>
         <h3>Jadwal tersimpan</h3>
         <p>Daftar aturan yang sudah tersimpan pada layanan NOVIA HOME.</p>
-        
+
       </div>
     </div>
 
