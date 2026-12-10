@@ -176,12 +176,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // NOVIA HOME V4 - THEME SWITCHER
   // ==========================================
 
-  const themeButton = document.createElement("button");
-
-  themeButton.type = "button";
-  themeButton.className = "theme-toggle";
-  themeButton.setAttribute("aria-label", "Ganti tema");
-
   const savedTheme = (() => {
     try {
       return localStorage.getItem("novia-home-theme");
