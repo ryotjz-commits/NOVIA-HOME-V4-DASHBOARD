@@ -175,10 +175,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // NOVIA HOME V4 - THEME SWITCHER
   // ==========================================
+
   const themeButton = document.createElement("button");
+
   themeButton.type = "button";
   themeButton.className = "theme-toggle";
   themeButton.setAttribute("aria-label", "Ganti tema");
+
   const savedTheme = (() => {
     try {
       return localStorage.getItem("novia-home-theme");
@@ -205,7 +208,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const isLight = theme === "light";
 
-    
+    themeButton.innerHTML = `
+      <span class="theme-toggle-icon">
+        ${isLight ? "☀" : "☾"}
+      </span>
+      <span>${isLight ? "LIGHT" : "DARK"}</span>
+    `;
+
     themeButton.setAttribute(
       "aria-label",
       isLight ? "Aktifkan Dark Mode" : "Aktifkan Light Mode"
@@ -218,11 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  const topbar = document.querySelector(".topbar");
-
-  if (topbar) {
-    topbar.appendChild(themeButton);
-  }
+  // Tombol tema tidak ditambahkan ke .topbar
 
   themeButton.addEventListener("click", () => {
     applyTheme(
