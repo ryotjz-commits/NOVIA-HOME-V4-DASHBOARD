@@ -43,9 +43,7 @@
       try {
         const theme = localStorage.getItem("novia-home-theme") || "light";
 
-        if (theme === "light" || theme === "dark") {
-          document.documentElement.setAttribute("data-theme", theme);
-
+        
           const themeColor = document.querySelector(
             'meta[name="theme-color"]'
           );
