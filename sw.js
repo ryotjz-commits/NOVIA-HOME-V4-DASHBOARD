@@ -1,5 +1,5 @@
 /* NOVIA HOME PWA — stable app shell cache */
-const CACHE_NAME = "novia-home-pwa-r5-20261124";
+const CACHE_NAME = "novia-home-pwa-r6-20261210";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,10 +13,12 @@ const APP_SHELL = [
   "./css/automation.css",
   "./css/refined.css",
   "./css/connection-mode.css",
+  "./css/novia-sidebar.css",
   "./css/ui-refresh.css",
   "./js/app.js",
   "./js/automation.js",
-  "./js/connection-mode.js"
+  "./js/connection-mode.js",
+  "./js/sidebar.js"
 ];
 
 self.addEventListener("install", event => {
