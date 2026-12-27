@@ -1,5 +1,5 @@
 /* NOVIA HOME PWA — stable app shell cache */
-const CACHE_NAME = "novia-home-n2-fix1";
+const CACHE_NAME = "novia-home-pwa-emqx-r3-20261227";
 const APP_SHELL = [
   "./",
   "./index.html",
