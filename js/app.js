@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (status) status.textContent = state.connected ? `EMQX TERHUBUNG · ${state.deviceId.toUpperCase()}` : "EMQX TERPUTUS";
     if (health) health.textContent = state.connected ? (state.deviceOnline ? "ESP32 ONLINE" : "MENUNGGU STATUS ESP32") : "MQTT OFFLINE";
     if (note) note.textContent = state.connected ? (state.deviceOnline ? `ESP32 ${state.deviceId.toUpperCase()} terdeteksi online melalui EMQX. Status relay mengikuti pesan MQTT terakhir.` : "Broker terhubung. Menunggu status online dari ESP32.") : "Dashboard belum tersambung ke EMQX. Tekan AKUN MQTT untuk mengatur akun perangkat.";
-    const loc = $("deviceLocation"); if (loc) loc.textContent = `Perangkat aktif: ${state.deviceId.toUpperCase()} · MQTT TLS`;
+    const loc = $("deviceLocation"); if (loc) loc.textContent = `Perangkat aktif: ${state.deviceName || state.deviceId.toUpperCase()}${state.location ? " · " + state.location : ""} · MQTT TLS`;
   }
   cards.forEach(card => {
     const button = card.querySelector(".toggle-button"); if (!button) return;
