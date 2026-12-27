@@ -222,3 +222,89 @@ input, select, textarea {
   .main-tab { font-size: 8px; }
   .main-tab > span:first-child { font-size: 15px; }
 }
+
+
+/* =========================================================
+   FIX 1 — FORCE CONSISTENT BLUEPRINT LIGHT THEME
+   Prevent legacy/dynamic theme rules from producing mixed
+   dark header + dark relay cards + pale content surfaces.
+   Visual-only: no MQTT or device logic changed.
+========================================================= */
+:root, html, body {
+  color-scheme: light !important;
+  --bg: #eef5ff !important;
+  --surface: #ffffff !important;
+  --surface-light: #f4f8ff !important;
+  --surface-raised: #ffffff !important;
+  --surface-soft: #eaf3ff !important;
+  --text: #142b49 !important;
+  --muted: #7185a2 !important;
+  --accent: #087cf0 !important;
+}
+html, body {
+  background: #eef5ff !important;
+  color: #142b49 !important;
+}
+body {
+  background: linear-gradient(160deg,#f8fbff 0%,#edf5ff 58%,#f7faff 100%) !important;
+}
+.topbar {
+  background: rgba(255,255,255,.96) !important;
+  border-bottom: 1px solid rgba(45,111,190,.12) !important;
+  box-shadow: 0 5px 18px rgba(22,83,153,.06) !important;
+}
+.sidebar-trigger { color:#173c68 !important; background:#edf5ff !important; }
+.brand strong { color:#15365e !important; }
+.brand small { color:#7185a2 !important; }
+.demo-pill { color:#087b60 !important; background:#e7faf3 !important; }
+.welcome {
+  color:#fff !important;
+  background:linear-gradient(125deg,#075fe2 0%,#078ff1 55%,#08b9d6 100%) !important;
+  border:0 !important;
+}
+.welcome h1,.welcome p,.welcome small,.welcome b,.welcome .hero-chip,
+.welcome .hero-chip small,.welcome .hero-chip b { color:#fff !important; }
+.welcome .hero-location,.welcome .welcome-copy { color:rgba(255,255,255,.9) !important; }
+.section-block,.summary-card,.health-item,.system-list,.energy-card,
+.monitor-card,.device-manager,.connection-mode,.reliability-panel,
+.reliability-history {
+  color:#17385f !important;
+  background:#fff !important;
+  border-color:rgba(45,111,190,.15) !important;
+}
+.section-heading h2,.section-block h2 { color:#17385f !important; }
+.section-heading .eyebrow,.section-block .eyebrow { color:#087ce9 !important; }
+.count-label { color:#7185a2 !important; }
+.device-grid { display:grid !important; }
+.device-card,.device-card[data-channel] {
+  color:#17385f !important;
+  background:linear-gradient(145deg,#fff 0%,#f2f7ff 100%) !important;
+  border:1px solid rgba(49,112,184,.16) !important;
+  box-shadow:0 7px 18px rgba(25,80,145,.08) !important;
+}
+.device-card.is-on,.device-card[data-channel].is-on {
+  color:#17385f !important;
+  background:linear-gradient(145deg,#f1f9ff,#e5f3ff) !important;
+  border-color:rgba(0,132,230,.35) !important;
+}
+.device-card h3,.device-card .device-name { color:#183a63 !important; }
+.device-card > p { color:#7185a2 !important; }
+.device-icon { color:#087ce9 !important; background:#e8f3ff !important; }
+.device-icon svg { stroke:currentColor !important; }
+.state-badge { color:#637995 !important; background:#edf3fa !important; }
+.device-card.is-on .state-badge { color:#07865f !important; background:#dff8ed !important; }
+.toggle-button {
+  color:#fff !important;
+  background:linear-gradient(110deg,#0868ed,#00b8d8) !important;
+}
+.info-note { color:#637995 !important; background:#f1f7ff !important; }
+.main-tabs {
+  background:rgba(255,255,255,.97) !important;
+  border-color:rgba(39,111,190,.16) !important;
+}
+.main-tab { color:#7185a2 !important; }
+.main-tab.is-active { color:#0879e9 !important; background:#edf6ff !important; }
+input,select,textarea { color:#193858 !important; background:#f7faff !important; }
+@media (prefers-color-scheme: dark) {
+  html,body { color-scheme:light !important; background:#eef5ff !important; color:#142b49 !important; }
+}
