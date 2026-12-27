@@ -17,7 +17,11 @@
         panel.hidden = !active;
         panel.classList.toggle("is-active", active);
       });
-      links.forEach(link => link.classList.toggle("is-current", link.dataset.targetTab === tabId));
+      links.forEach(link => {
+        const active = link.dataset.targetTab === tabId;
+        link.classList.toggle("is-current", active);
+        if (link.classList.contains("floating-nav-item")) link.setAttribute("aria-current", active ? "page" : "false");
+      });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     tabs.forEach(tab => tab.addEventListener("click", () => activate(tab.id)));
