@@ -1,11 +1,11 @@
-# NOVIA HOME — Audit & perapian paket
+# Release notes — EMQX migration Stage 1
 
-## 10 Desember 2026
-- Audit struktur ZIP, referensi aset, ID HTML, JavaScript, Service Worker, dan kontrak API.
-- Menambahkan `css/novia-sidebar.css` dan `js/sidebar.js` ke precache Service Worker.
-- Menaikkan cache ke `novia-home-pwa-r6-20261210`.
-- Menyatukan dokumentasi agar jelas bahwa `index.html` adalah entry point dan file root tertentu adalah salinan tidak aktif.
-- Menandai ketidakcocokan Worker contoh dengan kebutuhan frontend autentikasi, kontrol, timer, dan jadwal.
+- Migrated active GitHub Pages dashboard transport from Cloudflare Worker/Blynk HTTP API to EMQX MQTT over WSS TLS (port 8084, `/mqtt`).
+- Added per-device selector ESP1–ESP4 and browser-tab-only MQTT credential session.
+- Relay controls publish to `novia/{deviceId}/cmd/relay` and wait for correlated device ACK.
+- Timer and daily schedule controls now publish native firmware MQTT command payloads.
+- Dashboard status and relay cards consume firmware MQTT state topics.
+- Removed inactive duplicate dashboard and legacy Blynk Worker/frontend files to avoid deploying the wrong entry point.
+- Preserved active page layout, theme, sidebar, AP/Router navigation and PWA shell.
 
-## Batas verifikasi
-Sintaks dan struktur frontend diperiksa secara statis. Worker produksi, D1, Blynk, CORS produksi, autentikasi, dan relay ESP32 belum dapat diuji dari ZIP ini. File Worker contoh tidak boleh menggantikan Worker produksi.
+This is a source migration stage, not a verified production release. Broker ACL, WebSocket connection, device ACK, timer/schedule and physical relay tests remain required.

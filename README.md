@@ -1,46 +1,45 @@
-# NOVIA HOME — Dashboard Frontend (hasil audit 10 Desember 2026)
+# NOVIA HOME Dashboard — EMQX MQTT Stage 1
 
-## File utama
-- `index.html` adalah entry point GitHub Pages. Upload **isi folder proyek** ke root repository Pages, sehingga `index.html` berada langsung di root.
-- Aset aktif berada di `css/`, `js/`, `assets/`, serta `sw.js` dan `manifest.json`.
-- `dashboard.html` dan file JavaScript di root (`app.js`, `automation.js`, `connection-mode.js`) merupakan salinan/versi terpisah yang tidak dipanggil oleh `index.html`. Gunakan `index.html` sebagai halaman utama dan jangan mengedit salinan tersebut sebagai pengganti file di `js/`.
+## Entry point
+`index.html` adalah halaman aktif GitHub Pages. Upload isi folder proyek ke root repository Pages. File `dashboard.html` dan JavaScript di root merupakan salinan lama/tidak aktif.
 
-## Backend — WAJIB diselaraskan sebelum deploy produksi
-Frontend aktif memanggil Worker di `https://novia-home-api.ryo-tjz.workers.dev` dan mengharapkan endpoint berikut:
+## Komunikasi aktif
+Dashboard aktif menggunakan MQTT over WebSocket Secure (WSS) langsung ke EMQX Cloud:
+- Host: `zfff819f.aka.ap-southeast-1.emqxsl.com`
+- Port WebSocket TLS: `8084`
+- Path: `/mqtt`
+- Device ID: `esp1` sampai `esp4`
+- Namespace: `novia/{deviceId}/...`
 
-- `POST /api/auth/setup`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `POST /api/auth/logout`
-- `GET /api/status`
-- `POST /api/control`
-- `GET /api/timers` dan endpoint timer yang dipakai `js/automation.js`
-- `GET /api/schedules` dan endpoint schedule yang dipakai `js/automation.js`
+Library browser MQTT dimuat dari `https://unpkg.com/mqtt/dist/mqtt.min.js`. Browser memerlukan internet untuk mengambil library tersebut pada kunjungan pertama. Komunikasi perangkat tetap dilakukan melalui EMQX, bukan Cloudflare Worker/Blynk.
 
-File `cloudflare-worker/worker.js` dalam paket ini **hanya menyediakan `GET /api/status`**. File tersebut bukan Worker produksi lengkap dan tidak menyediakan autentikasi, kontrol relay, timer, schedule, maupun integrasi D1. Jangan deploy file ini dengan menggantikan Worker produksi. Gabungkan handler status secara hati-hati hanya setelah kontrak autentikasi dan CORS diselaraskan.
+## Akun dan keamanan
+Pengguna memasukkan username/password MQTT pada panel **AKUN MQTT**. Kredensial hanya disimpan di `sessionStorage` tab browser, bukan di source code, GitHub, localStorage, atau server dashboard. Tutup tab atau tekan disconnect untuk mengakhiri sesi. Buat ACL EMQX terpisah untuk tiap akun ESP; akun hanya boleh publish ke `novia/{deviceId}/cmd/#` dan subscribe ke `novia/{deviceId}/state/#` sesuai kebutuhan.
 
-Status dan kontrol dari frontend mengirim header `Authorization: Bearer ...`. Karena itu Worker harus mengizinkan header `Authorization` pada preflight CORS dan metode `POST` selain `GET/OPTIONS`. Worker status yang disertakan sekarang belum memenuhi kontrak tersebut.
+Kredensial MQTT tidak boleh dimasukkan ke chat atau repository. Untuk penggunaan multi-user/produksi, pertimbangkan backend broker bridge dengan autentikasi pengguna dan penerbitan kredensial terbatas; browser direct WSS berarti password tetap berada di memori browser selama sesi.
 
-## Konfigurasi Blynk untuk handler status contoh
-- `BLYNK_AUTH_TOKEN`: Secret berisi token perangkat.
-- `BLYNK_BASE_URL`: Text berisi host regional Blynk, misalnya `https://sgp1.blynk.cloud`.
+## Kontrak MQTT yang digunakan
+- Subscribe: `novia/{deviceId}/state/#`
+- Relay publish: `novia/{deviceId}/cmd/relay`, payload `{requestId, channel:1..4, state:true|false}`
+- Timer publish: `novia/{deviceId}/cmd/timer`, payload `{requestId, channel:1..4, action:"start"|"cancel", target:false, durationMs:...}`
+- Jadwal publish: `novia/{deviceId}/cmd/schedule`, payload `{requestId, channel:1..4, enabled, onMinute:0..1439, offMinute:0..1439}`
+- ACK: `novia/{deviceId}/state/ack`, correlated by `requestId`
+- State relay: `novia/{deviceId}/state/relay`, keys `ch1`..`ch4`
+- State automation: `novia/{deviceId}/state/automation`, array `channels[]`
+- Presence: `novia/{deviceId}/state/status`, JSON `online`.
 
-Token Blynk tidak boleh dimasukkan ke HTML, JavaScript, atau repository GitHub.
+Perintah dianggap terkonfirmasi hanya jika ACK diterima. MQTT QoS untuk publish firmware saat ini 0, sehingga ACK aplikasi adalah konfirmasi handler ESP32, bukan jaminan delivery broker QoS 1.
 
-## Mode AP / Router
-- AP membuka `http://192.168.4.1/`; HP harus sudah tersambung ke Wi-Fi AP ESP32.
-- Router menerima alamat IPv4 ESP32 secara manual; HP dan ESP32 harus berada di jaringan yang sama.
-- Mode ini hanya membuka dashboard lokal ESP32. Ini bukan bridge yang mengubah koneksi GitHub Pages ke API lokal.
+## Perbedaan yang diketahui
+Firmware MQTT saat ini menyimpan jadwal ON/OFF harian per channel dan belum menerima weekday mask. Karena itu UI menyembunyikan pemilih hari dan menampilkan jadwal setiap hari. Jadwal berjalan lokal pada ESP32 saat MQTT/internet tidak tersedia.
 
-## PWA dan cache
-Service Worker `sw.js` menggunakan cache `novia-home-pwa-r6-20261210`. Daftar precache mencakup stylesheet sidebar dan script sidebar yang sebelumnya tertinggal. Cache bersifat network-first untuk aset satu origin dan fallback ke cache saat jaringan gagal.
+## Deployment dan pengujian
+1. Deploy isi folder ini ke GitHub Pages melalui HTTPS.
+2. Pastikan EMQX mengaktifkan WebSocket TLS pada port 8084 dan path `/mqtt`.
+3. Pastikan akun browser memiliki izin subscribe `novia/{deviceId}/state/#` serta publish `novia/{deviceId}/cmd/#`.
+4. Uji koneksi masing-masing ESP1–ESP4 dengan akun terpisah.
+5. Uji relay ON/OFF dan pastikan ACK diterima.
+6. Uji timer, pembatalan timer, jadwal harian, status online/offline, reconnect, serta kontrol lokal ketika broker/internet terputus.
+7. Uji mode AP lokal ESP32 secara terpisah; halaman GitHub Pages tidak otomatis berubah menjadi dashboard AP lokal.
 
-## Checklist sebelum rilis
-1. Pastikan Worker produksi memiliki semua endpoint di atas dan kontrak respons yang sesuai.
-2. Pastikan CORS mengizinkan origin GitHub Pages, `Authorization`, `Content-Type`, serta metode yang diperlukan.
-3. Uji login/setup, logout, status, setiap relay, timer, jadwal, dan penolakan sesi tidak valid.
-4. Uji dengan ESP32 online/offline dan melalui jaringan seluler.
-5. Uji AP dan Router secara terpisah.
-6. Uji PWA online terlebih dahulu, lalu uji pemuatan offline.
-
-**Peringatan:** audit statis file frontend tidak dapat membuktikan Worker produksi, D1, Blynk, atau relay fisik berfungsi. Jangan menganggap `deviceOnline` sebagai bukti kondisi kontak relay secara fisik.
+Tahap ini adalah migrasi frontend statis berdasarkan kontrak firmware yang tersedia. Belum ada bukti pengujian koneksi browser ke broker, ACL akun, maupun hardware fisik. Jangan menyatakan produksi stabil sebelum pengujian tersebut selesai.

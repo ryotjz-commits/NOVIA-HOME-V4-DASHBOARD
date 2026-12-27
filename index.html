@@ -13,7 +13,7 @@
 
   <meta
     name="description"
-    content="NOVIA HOME Smart Home Control untuk mengontrol dan memantau perangkat rumah berbasis ESP32 dan Blynk IoT."
+    content="NOVIA HOME Smart Home Control untuk mengontrol dan memantau perangkat ESP32 melalui EMQX MQTT TLS."
   >
 
   <meta name="application-name" content="NOVIA HOME">
@@ -502,7 +502,7 @@
               <span class="health-dot" aria-hidden="true"></span>
 
               <div>
-                <small>CLOUD API · BLYNK</small>
+                <small>EMQX MQTT · TLS</small>
                 <strong id="apiHealthText">
                   Memeriksa...
                 </strong>
@@ -547,9 +547,7 @@
             class="health-footnote"
             id="deviceHealthNote"
           >
-            Status ESP32 diperiksa melalui Blynk Cloud. Status API menunjukkan
-            apakah layanan dashboard dapat dijangkau, sedangkan status ESP32
-            menunjukkan apakah perangkat terdeteksi online oleh Blynk.
+            Status ESP32 diterima melalui topik status EMQX MQTT. Status broker tidak selalu berarti ESP32 sedang online.
           </p>
 
           <div class="info-note" aria-label="Panduan membaca monitoring">
@@ -557,7 +555,7 @@
             <ul>
               <li><b>Browser:</b> koneksi jaringan pada HP atau browser.</li>
               <li><b>Cloud API:</b> jalur komunikasi dashboard ke layanan NOVIA HOME.</li>
-              <li><b>ESP32:</b> status perangkat menurut Blynk Cloud, bukan pemeriksaan relay secara fisik.</li>
+              <li><b>ESP32:</b> status online dari pesan MQTT perangkat, bukan pemeriksaan relay secara fisik.</li>
               <li><b>Waktu respons:</b> durasi permintaan status API, bukan waktu respons relay.</li>
             </ul>
           </div>
@@ -639,7 +637,7 @@
 
             <div>
               <span>Komunikasi</span>
-              <strong>Blynk IoT</strong>
+              <strong>EMQX MQTT TLS</strong>
             </div>
 
             <div>
@@ -869,7 +867,7 @@
             role="status"
             aria-live="polite"
           >
-            Menghubungkan dashboard dengan Blynk IoT...
+            Menghubungkan dashboard dengan EMQX MQTT...
           </p>
           <p class="info-note">
             Tekan saklar untuk mengirim perintah ON/OFF. Perubahan akan ditampilkan
@@ -932,10 +930,10 @@
             </label>
 
             <select id="timerChannel">
-              <option value="0">Lampu Depan · V0</option>
-              <option value="1">Lampu Tengah · V1</option>
-              <option value="2">Lampu Kamar · V2</option>
-              <option value="3">Kipas Angin · V3</option>
+              <option value="0">Lampu Depan · CH1</option>
+              <option value="1">Lampu Tengah · CH2</option>
+              <option value="2">Lampu Kamar · CH3</option>
+              <option value="3">Kipas Angin · CH4</option>
             </select>
 
 
@@ -1014,17 +1012,17 @@
       <span class="automation-icon">◷</span>
       <div>
         <h3>Jadwal harian</h3>
-        <p>Atur jam ON/OFF dan hari berlakunya jadwal</p>
+        <p>Atur jam ON/OFF yang berulang setiap hari</p>
       </div>
     </div>
 
     <label for="scheduleChannel">Pilih perangkat</label>
 
     <select id="scheduleChannel">
-      <option value="0">Lampu Depan · V0</option>
-      <option value="1">Lampu Tengah · V1</option>
-      <option value="2">Lampu Kamar · V2</option>
-      <option value="3">Kipas Angin · V3</option>
+      <option value="0">Lampu Depan · CH1</option>
+      <option value="1">Lampu Tengah · CH2</option>
+      <option value="2">Lampu Kamar · CH3</option>
+      <option value="3">Kipas Angin · CH4</option>
     </select>
 
     <div class="schedule-time-grid">
@@ -1042,8 +1040,7 @@
     </div>
 
     <p class="info-note">
-      Pilih minimal satu hari. Jadwal yang sama akan berulang pada hari terpilih.
-      Pastikan waktu perangkat dan layanan otomasi mengikuti zona waktu yang benar.
+      Jadwal tersimpan di ESP32 dan berjalan setiap hari, termasuk saat koneksi internet terputus.
     </p>
 
     <label>Hari aktif</label>
@@ -1107,7 +1104,7 @@
 
   <footer>
     <span>NOVIA HOME</span>
-    <span>ESP32 · BLYNK IoT</span>
+    <span>ESP32 · EMQX MQTT TLS</span>
   </footer>
 
 </div>
@@ -1117,9 +1114,11 @@
      APPLICATION JAVASCRIPT
 ========================================== -->
 
-<script src="./js/sidebar.js?v=20261206-sidebar-theme-final-fix"></script>
-<script src="./js/app.js?v=20261206-auth-v5"></script>
-  <script src="./js/automation.js?v=20261206-auth-v5"></script>
+<script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
+<script src="./js/sidebar.js?v=20261227-emqx-stage1"></script>
+<script src="./js/mqtt-dashboard.js?v=20261227-emqx-stage1"></script>
+<script src="./js/app.js?v=20261227-emqx-stage1"></script>
+<script src="./js/automation.js?v=20261227-emqx-stage1"></script>
 
 
 <!-- =========================================
@@ -1149,6 +1148,6 @@ if ("serviceWorker" in navigator) {
 
 </script>
 
-<script src="./js/connection-mode.js?v=20261206-auth-v5"></script>
+<script src="./js/connection-mode.js?v=20261227-emqx-stage1"></script>
 </body>
 </html>
