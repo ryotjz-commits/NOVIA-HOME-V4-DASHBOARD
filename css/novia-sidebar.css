@@ -207,3 +207,15 @@ html[data-theme="dark"] .sidebar-bottom { border-color:#26384c !important; }
 html[data-theme="dark"] .sidebar-trigger {
   background:#192b40 !important; color:#edf4fb !important; border-color:#26384c !important;
 }
+
+/* EMQX Stage 2: device registry and energy panels */
+.device-form-grid,.energy-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.device-form-grid label,.energy-settings label{display:block;margin:0 0 6px;font-size:12px;font-weight:700;color:var(--nh-muted,#8b98a7)}
+.device-form-grid input,.device-form-grid select,.energy-settings input,.energy-settings select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--nh-line);border-radius:11px;background:var(--nh-panel);color:var(--nh-text);font:inherit;box-sizing:border-box}
+.managed-device-list{display:grid;gap:9px;margin-top:14px}
+.managed-device-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--nh-line);border-radius:13px;background:var(--nh-panel)}
+.managed-device-row strong,.managed-device-row small{display:block}.managed-device-row small{margin-top:4px;color:var(--nh-muted,#8b98a7)}
+.managed-device-actions{display:flex;gap:6px;flex-wrap:wrap}.managed-device-actions button{border:1px solid var(--nh-line);border-radius:9px;padding:8px 10px;background:var(--nh-panel);color:var(--nh-text);font-size:11px;font-weight:800}.managed-device-actions .remove-device{color:#dc6969}
+.energy-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.energy-table-wrap{width:100%;overflow-x:auto}.energy-table{width:100%;border-collapse:collapse;min-width:540px}.energy-table th,.energy-table td{padding:12px 10px;border-bottom:1px solid var(--nh-line);text-align:left;font-size:13px}.energy-table th{color:var(--nh-muted,#8b98a7);font-size:11px;text-transform:uppercase}.energy-actions{margin-top:16px}
+@media(max-width:620px){.device-form-grid,.energy-settings{grid-template-columns:1fr}.energy-summary-grid{grid-template-columns:1fr}.managed-device-row{align-items:flex-start;flex-direction:column}.managed-device-actions{width:100%}}
