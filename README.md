@@ -1,4 +1,4 @@
-# NOVIA HOME Dashboard — EMQX MQTT Stage 1
+# NOVIA HOME Dashboard — EMQX MQTT Stage 2
 
 ## Entry point
 `index.html` adalah halaman aktif GitHub Pages. Upload isi folder proyek ke root repository Pages. File `dashboard.html` dan JavaScript di root merupakan salinan lama/tidak aktif.
@@ -43,3 +43,13 @@ Firmware MQTT saat ini menyimpan jadwal ON/OFF harian per channel dan belum mene
 7. Uji mode AP lokal ESP32 secara terpisah; halaman GitHub Pages tidak otomatis berubah menjadi dashboard AP lokal.
 
 Tahap ini adalah migrasi frontend statis berdasarkan kontrak firmware yang tersedia. Belum ada bukti pengujian koneksi browser ke broker, ACL akun, maupun hardware fisik. Jangan menyatakan produksi stabil sebelum pengujian tersebut selesai.
+
+
+## Stage 2 — tab, multi-device, monitoring, energi
+- Navigasi sidebar dipisah menjadi Beranda, Perangkat & Tambah, Timer, Jadwal, Monitoring, dan Energi.
+- Registrasi ESP1–ESP4 menyimpan nama, lokasi, username, dan password di `sessionStorage` tab browser; hanya satu ESP aktif pada satu waktu.
+- Timer menyediakan pilihan durasi hingga 7 hari sesuai batas kontrak firmware (10.080 menit).
+- Monitoring membaca status koneksi WSS, presence ESP32, sinkronisasi terakhir, dan riwayat lokal.
+- Power Monitor menghitung estimasi kWh/biaya berdasarkan durasi relay terpantau ON dan watt per channel yang diatur pengguna. Tarif dan watt dapat diedit; akumulasi disimpan lokal per ESP.
+- Estimasi energi bukan pengukuran listrik langsung. Akurasi dibatasi oleh waktu browser aktif/terhubung dan perubahan status MQTT yang berhasil diterima.
+- Pengaturan akun/perangkat dan riwayat energi tersimpan lokal di browser, bukan disinkronkan antar HP/browser.

@@ -1,5 +1,5 @@
 /* NOVIA HOME PWA — stable app shell cache */
-const CACHE_NAME = "novia-home-pwa-emqx-r1-20261227";
+const CACHE_NAME = "novia-home-pwa-emqx-r2-20261227";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -19,7 +19,11 @@ const APP_SHELL = [
   "./js/mqtt-dashboard.js",
   "./js/automation.js",
   "./js/connection-mode.js",
-  "./js/sidebar.js"
+  "./js/sidebar.js",
+  "./js/dashboard-tabs.js",
+  "./js/device-manager.js",
+  "./js/monitoring.js",
+  "./js/energy.js"
 ];
 
 self.addEventListener("install", event => {

@@ -35,7 +35,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
 
-  <title>NOVIA HOME | Smart Control</title>
+  <title>NOVIA HOME | EMQX Smart Control</title>
 
   <!-- Theme: Apply before rendering -->
   <script>
@@ -64,28 +64,28 @@
   <!-- Stylesheets -->
   <link
     rel="stylesheet"
-    href="./css/style.css?v=20261206-auth-v5"
+    href="./css/style.css?v=20261227-emqx-stage2"
   >
 
   <link
     rel="stylesheet"
-    href="./css/automation.css?v=20261206-auth-v5"
+    href="./css/automation.css?v=20261227-emqx-stage2"
   >
 
   <link
     rel="stylesheet"
-    href="./css/refined.css?v=20261206-auth-v5"
+    href="./css/refined.css?v=20261227-emqx-stage2"
   >
 
   <link
     rel="stylesheet"
-    href="./css/connection-mode.css?v=20261206-auth-v5"
+    href="./css/connection-mode.css?v=20261227-emqx-stage2"
   >
 
   <!-- Soft Home UI: visual layer, keeps existing controls and IDs -->
   <link
     rel="stylesheet"
-    href="./css/ui-refresh.css?v=20261206-auth-v5"
+    href="./css/ui-refresh.css?v=20261227-emqx-stage2"
   >
 
   <link rel="stylesheet" href="./css/novia-sidebar.css?v=20261206-sidebar-theme-final">
@@ -104,11 +104,13 @@
 
       <div class="sidebar-section-label">UTAMA</div>
       <button class="sidebar-link is-current" type="button" data-target-tab="tabControl"><span>⌂</span>Beranda</button>
-      <button class="sidebar-link" type="button" data-target-tab="tabDevices"><span>◇</span>Perangkat</button>
-      <button class="sidebar-link" type="button" data-target-tab="tabMonitor"><span>⌁</span>Aktivitas & Sistem</button>
+      <button class="sidebar-link" type="button" data-target-tab="tabDevices"><span>◇</span>Perangkat & Tambah</button>
+      <button class="sidebar-link" type="button" data-target-tab="tabMonitor"><span>⌁</span>Monitoring</button>
+      <button class="sidebar-link" type="button" data-target-tab="tabEnergy"><span>ϟ</span>Energi</button>
 
       <div class="sidebar-section-label">OTOMATISASI</div>
-      <button class="sidebar-link" type="button" data-target-tab="tabAutomation"><span>◷</span>Timer & Jadwal</button>
+      <button class="sidebar-link" type="button" data-target-tab="tabTimer"><span>◷</span>Timer</button>
+      <button class="sidebar-link" type="button" data-target-tab="tabSchedule"><span>▦</span>Jadwal</button>
 
       <div class="sidebar-bottom">
         <div class="sidebar-profile">
@@ -203,59 +205,13 @@
            MAIN NAVIGATION TABS
       ====================================== -->
 
-      <nav
-        class="main-tabs"
-        role="tablist"
-        aria-label="Navigasi dashboard"
-      >
-        <button
-          class="main-tab is-active"
-          id="tabControl"
-          type="button"
-          role="tab"
-          aria-selected="true"
-          aria-controls="panelControl"
-          data-tab="panelControl"
-        >
-          <span aria-hidden="true">⌂</span>
-          Beranda
-        </button>
-        <button
-          class="main-tab"
-          id="tabDevices"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panelDevices"
-          data-tab="panelDevices"
-        >
-          <span aria-hidden="true">⌘</span>
-          Perangkat
-        </button>
-        <button
-          class="main-tab"
-          id="tabAutomation"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panelAutomation"
-          data-tab="panelAutomation"
-        >
-          <span aria-hidden="true">▦</span>
-          Jadwal
-        </button>
-        <button
-          class="main-tab"
-          id="tabMonitor"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="panelMonitor"
-          data-tab="panelMonitor"
-        >
-          <span aria-hidden="true">♙</span>
-          Sistem
-        </button>
+      <nav class="main-tabs" role="tablist" aria-label="Navigasi dashboard">
+        <button class="main-tab is-active" id="tabControl" type="button" role="tab" aria-selected="true" aria-controls="panelControl" data-tab="panelControl"><span>⌂</span>Beranda</button>
+        <button class="main-tab" id="tabDevices" type="button" role="tab" aria-selected="false" aria-controls="panelDevices" data-tab="panelDevices"><span>◇</span>Perangkat</button>
+        <button class="main-tab" id="tabTimer" type="button" role="tab" aria-selected="false" aria-controls="panelTimer" data-tab="panelTimer"><span>◷</span>Timer</button>
+        <button class="main-tab" id="tabSchedule" type="button" role="tab" aria-selected="false" aria-controls="panelSchedule" data-tab="panelSchedule"><span>▦</span>Jadwal</button>
+        <button class="main-tab" id="tabMonitor" type="button" role="tab" aria-selected="false" aria-controls="panelMonitor" data-tab="panelMonitor"><span>⌁</span>Monitor</button>
+        <button class="main-tab" id="tabEnergy" type="button" role="tab" aria-selected="false" aria-controls="panelEnergy" data-tab="panelEnergy"><span>ϟ</span>Energi</button>
       </nav>
 
 
@@ -270,6 +226,21 @@
         aria-labelledby="tabDevices"
         hidden
       >
+
+      <section class="section-block device-manager" aria-labelledby="deviceManagerTitle">
+        <div class="section-heading"><div><p class="eyebrow">MANAJEMEN ESP</p><h2 id="deviceManagerTitle">Tambah perangkat</h2></div><span class="count-label" id="deviceCountLabel">0 / 4 ESP</span></div>
+        <p class="info-note">Daftarkan ESP1–ESP4 dengan akun MQTT masing-masing. Kredensial hanya disimpan sementara di tab browser ini. Satu perangkat aktif dikendalikan pada satu waktu.</p>
+        <div class="device-form-grid">
+          <div><label for="newDeviceId">ID perangkat</label><select id="newDeviceId"><option value="esp1">ESP1</option><option value="esp2">ESP2</option><option value="esp3">ESP3</option><option value="esp4">ESP4</option></select></div>
+          <div><label for="newDeviceName">Nama perangkat</label><input id="newDeviceName" maxlength="32" placeholder="Contoh: Rumah Utama"></div>
+          <div><label for="newDeviceLocation">Lokasi</label><input id="newDeviceLocation" maxlength="48" placeholder="Contoh: Ruang keluarga"></div>
+          <div><label for="newDeviceUsername">Username MQTT</label><input id="newDeviceUsername" autocomplete="username" maxlength="128" placeholder="Username EMQX"></div>
+          <div><label for="newDevicePassword">Password MQTT</label><input id="newDevicePassword" type="password" autocomplete="new-password" maxlength="256" placeholder="Password EMQX"></div>
+        </div>
+        <button type="button" class="automation-button" id="addDeviceButton">TAMBAH & HUBUNGKAN</button>
+        <p class="automation-status" id="deviceManagerStatus" role="status">Belum ada perangkat terdaftar pada sesi ini.</p>
+        <div id="managedDeviceList" class="managed-device-list" aria-live="polite"></div>
+      </section>
 
       <!-- =====================================
            LOCAL CONNECTION SELECTOR
@@ -406,7 +377,7 @@
               <strong>Memeriksa koneksi...</strong>
 
               <span class="summary-note">
-                Menunggu respons API
+                Menunggu status EMQX
               </span>
             </div>
 
@@ -547,16 +518,16 @@
             class="health-footnote"
             id="deviceHealthNote"
           >
-            Status ESP32 diterima melalui topik status EMQX MQTT. Status broker tidak selalu berarti ESP32 sedang online.
+            Status ESP32 diterima melalui topik presence EMQX MQTT. Status broker tidak selalu berarti ESP32 sedang online.
           </p>
 
           <div class="info-note" aria-label="Panduan membaca monitoring">
             <strong>Cara membaca status</strong>
             <ul>
               <li><b>Browser:</b> koneksi jaringan pada HP atau browser.</li>
-              <li><b>Cloud API:</b> jalur komunikasi dashboard ke layanan NOVIA HOME.</li>
+              <li><b>EMQX MQTT:</b> koneksi broker melalui WebSocket TLS.</li>
               <li><b>ESP32:</b> status online dari pesan MQTT perangkat, bukan pemeriksaan relay secara fisik.</li>
-              <li><b>Waktu respons:</b> durasi permintaan status API, bukan waktu respons relay.</li>
+              <li><b>Waktu respons:</b> waktu sejak pesan MQTT terakhir diterima browser.</li>
             </ul>
           </div>
 
@@ -658,6 +629,26 @@
 
       </div>
 
+      <div class="tab-panel" id="panelEnergy" role="tabpanel" aria-labelledby="tabEnergy" hidden>
+        <section class="section-block energy-panel">
+          <div class="section-heading"><div><p class="eyebrow">POWER MONITOR</p><h2>Energi & estimasi biaya</h2></div><span class="count-label">ESTIMASI</span></div>
+          <p class="info-note">Perhitungan berdasarkan lama relay terpantau ON dan daya yang Anda masukkan. Ini estimasi, bukan pengukuran watt langsung. Data disimpan lokal di browser dan dipisahkan per ESP.</p>
+          <div class="energy-settings">
+            <div><label for="energyTariff">Tarif listrik (Rp/kWh)</label><input id="energyTariff" type="number" min="0" max="100000" step="1" value="605"></div>
+            <div><label for="energyChannel">Atur daya perangkat</label><select id="energyChannel"><option value="0">Lampu Depan · CH1</option><option value="1">Lampu Tengah · CH2</option><option value="2">Lampu Kamar · CH3</option><option value="3">Kipas Angin · CH4</option></select></div>
+            <div><label for="energyWatts">Daya (Watt)</label><input id="energyWatts" type="number" min="0" max="10000" step="1" value="10"></div>
+            <button type="button" class="automation-button" id="saveEnergySettings">SIMPAN PENGATURAN</button>
+          </div>
+          <div class="energy-summary-grid">
+            <article class="summary-card"><div><small>ENERGI TERHITUNG</small><strong id="energyTotalKwh">0,000 kWh</strong><span class="summary-note">Perangkat aktif pada ESP terpilih</span></div></article>
+            <article class="summary-card"><div><small>ESTIMASI BIAYA</small><strong id="energyTotalCost">Rp0</strong><span class="summary-note">Mengikuti tarif yang Anda atur</span></div></article>
+            <article class="summary-card"><div><small>DAYA AKTIF TERKONFIGURASI</small><strong id="energyActiveWatts">0 W</strong><span class="summary-note">Total watt relay yang ON</span></div></article>
+          </div>
+          <div class="energy-table-wrap"><table class="energy-table"><thead><tr><th>Perangkat</th><th>Daya</th><th>Status</th><th>Energi</th><th>Biaya</th></tr></thead><tbody id="energyRows"><tr><td colspan="5">Menunggu status relay MQTT...</td></tr></tbody></table></div>
+          <div class="energy-actions"><button type="button" class="automation-button secondary" id="resetEnergy">RESET RIWAYAT ENERGI ESP INI</button></div>
+          <p id="energyStatus" class="automation-status" role="status">Estimasi energi lokal siap.</p>
+        </section>
+      </div>
 
       <!-- =====================================
            CONTROL PANEL
@@ -709,7 +700,7 @@
 
               <h3>Lampu Depan</h3>
 
-              <p>VIRTUAL PIN 0</p>
+              <p>RELAY CH1</p>
               <p>GPIO 23</p>
 
               <button
@@ -752,7 +743,7 @@
 
               <h3>Lampu Tengah</h3>
 
-              <p>VIRTUAL PIN 1</p>
+              <p>RELAY CH2</p>
               <p>GPIO 22</p>
 
               <button
@@ -795,7 +786,7 @@
 
               <h3>Lampu Kamar</h3>
 
-              <p>VIRTUAL PIN 2</p>
+              <p>RELAY CH3</p>
               <p>GPIO 21</p>
 
               <button
@@ -838,7 +829,7 @@
 
               <h3>Kipas Angin</h3>
 
-              <p>VIRTUAL PIN 3</p>
+              <p>RELAY CH4</p>
               <p>GPIO 19</p>
 
               <button
@@ -871,7 +862,7 @@
           </p>
           <p class="info-note">
             Tekan saklar untuk mengirim perintah ON/OFF. Perubahan akan ditampilkan
-            setelah status terbaru berhasil dibaca kembali dari API. Jika koneksi
+            setelah status terbaru diterima kembali melalui MQTT. Jika koneksi
             terputus, kontrol dinonaktifkan untuk mencegah perintah yang tidak terkonfirmasi.
           </p>
 
@@ -886,9 +877,9 @@
 
       <div
         class="tab-panel"
-        id="panelAutomation"
+        id="panelTimer"
         role="tabpanel"
-        aria-labelledby="tabAutomation"
+        aria-labelledby="tabTimer"
         hidden
       >
 
@@ -949,6 +940,11 @@
               <option value="180">3 jam</option>
               <option value="240">4 jam</option>
               <option value="480">8 jam</option>
+              <option value="720">12 jam</option>
+              <option value="1440">24 jam</option>
+              <option value="2880">2 hari</option>
+              <option value="4320">3 hari</option>
+              <option value="10080">7 hari</option>
             </select>
 
 
@@ -1004,6 +1000,11 @@
     </p>
 
   </article>
+  </section>
+  </div>
+
+  <div class="tab-panel" id="panelSchedule" role="tabpanel" aria-labelledby="tabSchedule" hidden>
+  <section class="section-block automation-panel" id="scheduleAutomation">
 
   <!-- DAILY SCHEDULE -->
   <article class="automation-card">
@@ -1079,7 +1080,7 @@
       <span class="automation-icon">▤</span>
       <div>
         <h3>Jadwal tersimpan</h3>
-        <p>Daftar aturan yang sudah tersimpan pada layanan NOVIA HOME.</p>
+        <p>Daftar jadwal yang dilaporkan oleh ESP32 aktif.</p>
         
       </div>
     </div>
@@ -1115,10 +1116,14 @@
 ========================================== -->
 
 <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
-<script src="./js/sidebar.js?v=20261227-emqx-stage1"></script>
-<script src="./js/mqtt-dashboard.js?v=20261227-emqx-stage1"></script>
-<script src="./js/app.js?v=20261227-emqx-stage1"></script>
-<script src="./js/automation.js?v=20261227-emqx-stage1"></script>
+<script src="./js/sidebar.js?v=20261227-emqx-stage2"></script>
+<script src="./js/mqtt-dashboard.js?v=20261227-emqx-stage2"></script>
+<script src="./js/app.js?v=20261227-emqx-stage2"></script>
+<script src="./js/automation.js?v=20261227-emqx-stage2"></script>
+<script src="./js/dashboard-tabs.js?v=20261227-emqx-stage2"></script>
+<script src="./js/device-manager.js?v=20261227-emqx-stage2"></script>
+<script src="./js/monitoring.js?v=20261227-emqx-stage2"></script>
+<script src="./js/energy.js?v=20261227-emqx-stage2"></script>
 
 
 <!-- =========================================
@@ -1148,6 +1153,6 @@ if ("serviceWorker" in navigator) {
 
 </script>
 
-<script src="./js/connection-mode.js?v=20261227-emqx-stage1"></script>
+<script src="./js/connection-mode.js?v=20261227-emqx-stage2"></script>
 </body>
 </html>
