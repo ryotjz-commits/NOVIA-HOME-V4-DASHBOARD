@@ -64,31 +64,31 @@
   <!-- Stylesheets -->
   <link
     rel="stylesheet"
-    href="./css/style.css?v=20261227-emqx-stage2"
+    href="./css/style.css?v=20261227-emqx-stage3"
   >
 
   <link
     rel="stylesheet"
-    href="./css/automation.css?v=20261227-emqx-stage2"
+    href="./css/automation.css?v=20261227-emqx-stage3"
   >
 
   <link
     rel="stylesheet"
-    href="./css/refined.css?v=20261227-emqx-stage2"
+    href="./css/refined.css?v=20261227-emqx-stage3"
   >
 
   <link
     rel="stylesheet"
-    href="./css/connection-mode.css?v=20261227-emqx-stage2"
+    href="./css/connection-mode.css?v=20261227-emqx-stage3"
   >
 
   <!-- Soft Home UI: visual layer, keeps existing controls and IDs -->
   <link
     rel="stylesheet"
-    href="./css/ui-refresh.css?v=20261227-emqx-stage2"
+    href="./css/ui-refresh.css?v=20261227-emqx-stage3"
   >
 
-  <link rel="stylesheet" href="./css/novia-sidebar.css?v=20261206-sidebar-theme-final">
+  <link rel="stylesheet" href="./css/novia-sidebar.css?v=20261227-stage3-floating-nav">
 </head>
 
 <body>
@@ -932,20 +932,8 @@
               Durasi timer
             </label>
 
-            <select id="timerMinutes">
-              <option value="15">15 menit</option>
-              <option value="30">30 menit</option>
-              <option value="60" selected>1 jam</option>
-              <option value="120">2 jam</option>
-              <option value="180">3 jam</option>
-              <option value="240">4 jam</option>
-              <option value="480">8 jam</option>
-              <option value="720">12 jam</option>
-              <option value="1440">24 jam</option>
-              <option value="2880">2 hari</option>
-              <option value="4320">3 hari</option>
-              <option value="10080">7 hari</option>
-            </select>
+            <input id="timerMinutes" type="number" min="1" max="10080" step="1" value="60" inputmode="numeric" placeholder="Masukkan durasi dalam menit" aria-describedby="timerDurationHint">
+            <small id="timerDurationHint" class="automation-hint">Minimum 1 menit · Maksimum 10.080 menit (7 hari). Contoh: 90 = 1 jam 30 menit.</small>
 
 
             <button
@@ -1098,6 +1086,15 @@
 
   </main>
 
+  <!-- Floating bottom navigation: all primary dashboard functions -->
+  <nav class="floating-bottom-nav" aria-label="Navigasi utama">
+    <button type="button" class="floating-nav-item is-current" data-target-tab="tabControl" aria-label="Beranda"><span class="floating-nav-icon">⌂</span><span>Beranda</span></button>
+    <button type="button" class="floating-nav-item" data-target-tab="tabDevices" aria-label="Perangkat"><span class="floating-nav-icon">◇</span><span>Perangkat</span></button>
+    <button type="button" class="floating-nav-item" data-target-tab="tabTimer" aria-label="Timer"><span class="floating-nav-icon">◷</span><span>Timer</span></button>
+    <button type="button" class="floating-nav-item" data-target-tab="tabSchedule" aria-label="Jadwal"><span class="floating-nav-icon">▦</span><span>Jadwal</span></button>
+    <button type="button" class="floating-nav-item" data-target-tab="tabMonitor" aria-label="Monitoring"><span class="floating-nav-icon">⌁</span><span>Monitor</span></button>
+    <button type="button" class="floating-nav-item" data-target-tab="tabEnergy" aria-label="Energi"><span class="floating-nav-icon">ϟ</span><span>Energi</span></button>
+  </nav>
 
   <!-- =========================================
        FOOTER
@@ -1116,14 +1113,14 @@
 ========================================== -->
 
 <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
-<script src="./js/sidebar.js?v=20261227-emqx-stage2"></script>
-<script src="./js/mqtt-dashboard.js?v=20261227-emqx-stage2"></script>
-<script src="./js/app.js?v=20261227-emqx-stage2"></script>
-<script src="./js/automation.js?v=20261227-emqx-stage2"></script>
-<script src="./js/dashboard-tabs.js?v=20261227-emqx-stage2"></script>
-<script src="./js/device-manager.js?v=20261227-emqx-stage2"></script>
-<script src="./js/monitoring.js?v=20261227-emqx-stage2"></script>
-<script src="./js/energy.js?v=20261227-emqx-stage2"></script>
+<script src="./js/sidebar.js?v=20261227-emqx-stage3"></script>
+<script src="./js/mqtt-dashboard.js?v=20261227-emqx-stage3"></script>
+<script src="./js/app.js?v=20261227-emqx-stage3"></script>
+<script src="./js/automation.js?v=20261227-emqx-stage3"></script>
+<script src="./js/dashboard-tabs.js?v=20261227-emqx-stage3"></script>
+<script src="./js/device-manager.js?v=20261227-emqx-stage3"></script>
+<script src="./js/monitoring.js?v=20261227-emqx-stage3"></script>
+<script src="./js/energy.js?v=20261227-emqx-stage3"></script>
 
 
 <!-- =========================================
@@ -1153,6 +1150,6 @@ if ("serviceWorker" in navigator) {
 
 </script>
 
-<script src="./js/connection-mode.js?v=20261227-emqx-stage2"></script>
+<script src="./js/connection-mode.js?v=20261227-emqx-stage3"></script>
 </body>
 </html>
