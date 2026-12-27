@@ -1,0 +1,224 @@
+/* =========================================================
+   NOVIA HOME — N2 BLUEPRINT UI/UX REFRESH
+   Visual-only adaptation of the supplied N2 IOT concept.
+   Existing MQTT, device, timer, schedule and monitoring logic
+   remains in the original application scripts.
+========================================================= */
+:root {
+  --bg: #eef5ff;
+  --surface: #ffffff;
+  --surface-light: #f4f8ff;
+  --surface-raised: #ffffff;
+  --surface-soft: #eaf3ff;
+  --border: rgba(45, 111, 190, .13);
+  --border-strong: rgba(45, 111, 190, .24);
+  --line: rgba(45, 111, 190, .13);
+  --text: #142b49;
+  --muted: #7185a2;
+  --accent: #087cf0;
+  --accent-strong: #0066d9;
+  --accent-dark: #0754b5;
+  --accent-secondary: #00b9d8;
+  --warning: #ed8a2e;
+  --danger: #df5365;
+  --success: #08a879;
+  --shadow: 0 10px 28px rgba(22, 83, 153, .09);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+}
+html, body { background: #eef5ff !important; color: var(--text); }
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse at 88% 4%, rgba(0,168,255,.10), transparent 34%),
+    linear-gradient(160deg,#f8fbff 0%,#edf5ff 58%,#f7faff 100%) !important;
+}
+.app-shell {
+  width: min(100%, 520px);
+  min-height: 100vh;
+  padding: 0 16px;
+  background: transparent;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 66px;
+  margin: 0 -16px;
+  padding: 9px 15px;
+  border-bottom: 1px solid rgba(45,111,190,.10);
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.sidebar-trigger {
+  border: 0;
+  border-radius: 13px;
+  color: #173c68;
+  background: #edf5ff;
+}
+.brand { gap: 10px; }
+.brand-mark {
+  width: 41px; height: 41px; flex-basis: 41px;
+  border: 0; border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg,#0066ff,#00c4dc);
+  box-shadow: 0 6px 16px rgba(0,132,255,.24);
+}
+.brand strong { color: #15365e; letter-spacing: -.035em; }
+.brand small { color: #7a8fab; letter-spacing: .13em; }
+.demo-pill {
+  border: 1px solid rgba(8,168,121,.13);
+  border-radius: 999px;
+  padding: 7px 10px;
+  color: #07865f;
+  background: #e7faf3;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .035em;
+}
+.welcome {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin: 17px 0 18px;
+  padding: 21px 19px 18px;
+  border: 0;
+  border-radius: 27px;
+  color: #fff;
+  background: linear-gradient(125deg,#075fe2 0%,#078ff1 55%,#08b9d6 100%);
+  box-shadow: 0 15px 30px rgba(0,119,235,.22);
+}
+.welcome::after {
+  content: "";
+  position: absolute;
+  width: 190px; height: 190px;
+  right: -65px; top: -85px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(255,255,255,.055),0 0 0 48px rgba(255,255,255,.04);
+  pointer-events: none;
+}
+.welcome .hero-location { color: rgba(255,255,255,.84); }
+.welcome .eyebrow { color: rgba(255,255,255,.78); }
+.welcome h1 { color: #fff; font-size: clamp(27px,7vw,34px); }
+.welcome-copy { color: rgba(255,255,255,.88); margin-top: 7px; }
+.hero-chip {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin-top: 15px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 15px;
+  color: #fff;
+  background: rgba(255,255,255,.15);
+  backdrop-filter: blur(8px);
+}
+.hero-chip small, .hero-chip b { color: #fff; }
+.section-block, .summary-card, .health-item, .system-list,
+.energy-card, .monitor-card, .device-manager, .connection-mode,
+.reliability-panel, .reliability-history {
+  border-color: var(--border) !important;
+  border-radius: 21px !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: var(--shadow) !important;
+}
+.section-block { padding: 17px !important; margin: 17px 0 20px !important; }
+.section-heading h2, .section-block h2 { color: #17385f; }
+.eyebrow { color: #087ce9; }
+.info-note {
+  color: #637995;
+  border-color: rgba(8,124,233,.13);
+  border-radius: 16px;
+  background: #f1f7ff;
+}
+.device-grid { gap: 11px; }
+.device-card {
+  min-height: 165px;
+  padding: 14px;
+  border: 1px solid rgba(49,112,184,.13);
+  border-radius: 21px;
+  color: #17385f;
+  background: linear-gradient(145deg,#fff,#f5f9ff);
+  box-shadow: 0 7px 18px rgba(25,80,145,.07);
+}
+.device-card.is-on {
+  border-color: rgba(0,151,230,.38);
+  background: linear-gradient(145deg,#f1f9ff,#e8f5ff);
+  box-shadow: 0 8px 20px rgba(0,132,230,.11);
+}
+.device-card .device-name, .device-card strong { color: #183a63; }
+.toggle-button, .automation-button, .connection-open-router {
+  border: 0 !important;
+  border-radius: 999px !important;
+  color: #fff !important;
+  background: linear-gradient(110deg,#0868ed,#00b8d8) !important;
+  box-shadow: 0 7px 15px rgba(0,132,230,.18);
+}
+input, select, textarea {
+  border-color: rgba(55,111,177,.17) !important;
+  border-radius: 14px !important;
+  color: #193858 !important;
+  background: #f7faff !important;
+}
+.summary-card { padding: 14px !important; }
+.summary-card strong, .health-item strong { color: #183a63; }
+.health-item { padding: 12px !important; }
+.main-tabs {
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  width: min(490px, calc(100% - 20px));
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 2px;
+  padding: 7px 5px;
+  border: 1px solid rgba(39,111,190,.14);
+  border-radius: 23px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 10px 32px rgba(23,76,137,.17);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.main-tab {
+  min-height: 51px;
+  gap: 3px;
+  padding: 4px 1px;
+  border-radius: 16px;
+  color: #7b8da7;
+  font-size: 9px;
+  font-weight: 800;
+}
+.main-tab > span:first-child { font-size: 17px; line-height: 1; }
+.main-tab.is-active {
+  color: #0879e9;
+  background: #edf6ff;
+}
+.main-tab.is-active::before { display: none; }
+.sidebar-backdrop { background: rgba(8,35,73,.36); backdrop-filter: blur(3px); }
+.novia-sidebar {
+  border-right: 1px solid rgba(45,111,190,.12);
+  background: #fff;
+  box-shadow: 18px 0 48px rgba(16,55,103,.15);
+}
+.sidebar-heading { border-bottom-color: rgba(45,111,190,.10); }
+.sidebar-brand-mark, .profile-avatar {
+  color: #fff !important;
+  background: linear-gradient(135deg,#0868ed,#00b8d8) !important;
+}
+.sidebar-link { color: #526c8c; border-radius: 14px; }
+.sidebar-link.is-current { color: #fff; background: linear-gradient(110deg,#0868ed,#00b8d8); }
+.sidebar-profile { border-color: rgba(45,111,190,.12); background: #f5f9ff; }
+.count-label, .summary-note, .health-meta span { color: #8193ac; }
+.history-empty, .history-item { color: #5e7593; }
+@media (min-width: 700px) {
+  .app-shell { width: min(100% - 32px, 520px); }
+}
+@media (max-width: 390px) {
+  .app-shell { padding-inline: 12px; }
+  .topbar { margin-inline: -12px; padding-inline: 11px; }
+  .main-tabs { width: calc(100% - 12px); }
+  .main-tab { font-size: 8px; }
+  .main-tab > span:first-child { font-size: 15px; }
+}
